@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `AGY_MCP_DEFAULT_SKIP_PERMISSIONS` lets an operator change the default
+  `--dangerously-skip-permissions` behaviour of `bg-antigravity`,
+  `batch-antigravity` and `delegate-antigravity` (including `continue`).
+  Unset keeps today's default: skip unless the caller passed
+  `skipPermissions` or an explicit `mode`. `false` stops those runs from
+  skipping permission checks unless the caller opts in.
+- `AGY_MCP_ALLOW_SKIP_PERMISSIONS=false` forbids skip-permissions entirely,
+  including an explicit `skipPermissions: true`. The option is off unless
+  set, so existing callers keep working.
+
 ### Fixed
 
 - **Visible console windows on Windows** (reported in #1). Background tasks

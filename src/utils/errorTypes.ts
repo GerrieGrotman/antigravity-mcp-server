@@ -97,6 +97,7 @@ export const ERROR_SOLUTIONS: Record<ErrorCategory, string[]> = {
   [ErrorCategory.PERMISSION]: [
     "Use `skipPermissions: true` to auto-approve tool calls (use with care)",
     "Add allow-rules via `/permissions` in interactive agy, or in ~/.gemini/antigravity-cli/settings.json",
+    "Set AGY_MCP_DEFAULT_SKIP_PERMISSIONS=false to stop background, batch and delegate runs from skipping permission checks by default",
   ],
   [ErrorCategory.NETWORK]: [
     "Check internet connection",

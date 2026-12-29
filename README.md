@@ -62,6 +62,8 @@ claude mcp add antigravity -- npx -y @trishchuk/antigravity-mcp-server
 
 Background, batch and delegate tools default to `--dangerously-skip-permissions` because print mode cannot answer interactive permission prompts; pass `skipPermissions: false` to opt out. An explicit `mode` turns that default off (the mode is the permission policy), and `mode: "plan"` with `skipPermissions: true` is rejected.
 
+Set `AGY_MCP_DEFAULT_SKIP_PERMISSIONS=false` to change that headless default for every background, batch and delegate run, including `delegate-antigravity` `continue`. Unset keeps today's behaviour. An explicit `skipPermissions` argument still wins unless you also set `AGY_MCP_ALLOW_SKIP_PERMISSIONS=false`, which rejects any request to skip permissions.
+
 ## Models
 
 The `model` parameter takes a **display label** (`Gemini 4 Hydrogen (High)`), a **full ID** (`gemini-4-hydrogen-high`), or a **base ID plus `effort`** (`model: "gemini-4-hydrogen", effort: "xhigh"`). A base _label_ with `effort` is rejected by the CLI. As of Antigravity CLI v1.5.9 (availability depends on your plan — `list-models` shows the live list):
@@ -125,14 +127,17 @@ Session storage is in-memory (lost on server restart). Configure with:
 - `AGY_SESSION_TTL_MS` — session TTL (default 24h)
 - `AGY_MAX_SESSIONS` — max stored sessions (default 50)
 - `AGY_MCP_CWD` — default working directory for `agy` runs. Resolution order: `workingDir` → `AGY_MCP_CWD` → the project root of an `@path` in your prompt (`ask`, `digest`, `delegate`) → the server's launch directory
+- `AGY_MCP_DEFAULT_SKIP_PERMISSIONS` — default `--dangerously-skip-permissions` for `bg-antigravity`, `batch-antigravity` and `delegate-antigravity` (`true`/`false`). Unset keeps the historical default: skip unless the caller passed `skipPermissions` or an explicit `mode`. `false` stops those runs from skipping permission checks unless the caller passes `skipPermissions: true`.
+- `AGY_MCP_ALLOW_SKIP_PERMISSIONS` — set to `false` to forbid `--dangerously-skip-permissions` entirely, including an explicit `skipPermissions: true` on ask, batch, background and delegate. Unset or `true` leaves caller overrides allowed.
 
 ## Safety
 
 - `skipPermissions: true` maps to `--dangerously-skip-permissions` — agy auto-approves all tool/command permission requests. Use deliberately.
+- Headless `agy` cannot answer a permission prompt. Without `--dangerously-skip-permissions`, a tool action that still needs approval is soft-denied: the run continues, exits `0`, and writes a notice to stderr. Prefer scoped allow rules in `~/.gemini/antigravity-cli/settings.json` (`permissions.allow`, for example `command(git)` or `command(regex:npm run (build|lint|test))`) and an execution mode (`--mode accept-edits | auto | plan`, or `agentMode` / `toolPermission` in that file) over skipping every check. Do not set `toolPermission` to `always-proceed` if the goal is to keep permission checks.
 - `sandbox: true` maps to `--sandbox` — terminal restrictions enabled.
 - Since CLI 1.5.7 headless runs start in **Auto** mode where it is available, which edits files without asking. `plan-antigravity`, `review-changes`, `digest-antigravity` and `brainstorm` therefore pass `--settings '{"agentMode":"","permissions":{"allow":[]}}'`: Default mode, plus your allow-rules suspended for that run (otherwise a pre-approved command such as `git checkout` still executes). A headless run cannot answer permission prompts, so writes and shell commands are auto-denied; reading files works and the answer still reaches stdout. (`--mode plan` is not used because it writes the answer into a plan artifact instead.)
 - `mode` maps to `--mode accept-edits | auto | plan`; Auto is not available on every account.
-- A delegation worktree isolates git state, not the filesystem: with `skipPermissions` (the default for background work) the agent can read and write outside it and run any command.
+- A delegation worktree isolates git state, not the filesystem: with `skipPermissions` (the default for background work unless `AGY_MCP_DEFAULT_SKIP_PERMISSIONS=false`) the agent can read and write outside it and run any command.
 - `digest-antigravity` never sends credential-like files (`.env*`, `.npmrc`, private keys, `*.pem`, …) and does not follow symlinks while walking directories.
 - Cancelling a tool call from the client stops the `agy` / `git` processes it started; background and delegated tasks keep running until you `stop` them.
 - An explicit `workingDir` / `cd` that does not exist is an error — the server never falls back to another directory.

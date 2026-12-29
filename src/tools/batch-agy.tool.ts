@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defaultSkipPermissions } from "../utils/agyCommandBuilder.js";
+import { resolveHeadlessSkipPermissions } from "../utils/skipPermissions.js";
 import { UnifiedTool, StructuredToolResult, toolError } from "./registry.js";
 import { executeAgy } from "../utils/agyExecutor.js";
 import { MODELS } from "../constants.js";
@@ -43,7 +43,7 @@ const batchAgyArgsSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      "--dangerously-skip-permissions. Default: true (print mode can't answer prompts), false when `mode` is set. Not allowed with mode plan.",
+      "--dangerously-skip-permissions. Default: true (print mode can't answer prompts), false when `mode` is set or AGY_MCP_DEFAULT_SKIP_PERMISSIONS=false. Not allowed with mode plan. Rejected when AGY_MCP_ALLOW_SKIP_PERMISSIONS=false.",
     ),
   parallel: z
     .boolean()
@@ -159,9 +159,10 @@ export const batchAgyTool: UnifiedTool = {
             model: model as string,
             effort: effort as string | undefined,
             mode: mode as string | undefined,
-            skipPermissions:
-              (skipPermissions as boolean | undefined) ??
-              defaultSkipPermissions(mode as string | undefined),
+            skipPermissions: resolveHeadlessSkipPermissions(
+              skipPermissions as boolean | undefined,
+              mode as string | undefined,
+            ),
             timeout: timeout as number,
             workingDir: workingDir as string,
           },

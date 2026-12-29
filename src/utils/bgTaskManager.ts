@@ -21,8 +21,8 @@ import { randomBytes } from "crypto";
 import {
   AgyCommandBuilder,
   AgyCommandBuilderOptions,
-  defaultSkipPermissions,
 } from "./agyCommandBuilder.js";
+import { resolveHeadlessSkipPermissions } from "./skipPermissions.js";
 import { Logger, truncateForLog } from "./logger.js";
 import { parseConversationIdFromLog } from "./agyExecutor.js";
 import { metrics } from "./metrics.js";
@@ -239,9 +239,11 @@ export async function startBgTask(
   const builder = new AgyCommandBuilder();
   // Background tasks need full autonomy: agy print mode can't answer
   // permission prompts, so default to skipping them unless the caller opts out
-  // or picked a `mode` (see defaultSkipPermissions).
-  const finalSkipPermissions =
-    options.skipPermissions ?? defaultSkipPermissions(options.mode);
+  // or picked a `mode` (see resolveHeadlessSkipPermissions).
+  const finalSkipPermissions = resolveHeadlessSkipPermissions(
+    options.skipPermissions,
+    options.mode,
+  );
   const { args, workingDir, stdin, streamJsonOutput } = await builder.build(
     prompt,
     {

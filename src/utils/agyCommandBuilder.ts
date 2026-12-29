@@ -302,15 +302,7 @@ export class AgyCommandBuilder {
   }
 }
 
-/**
- * Default for `--dangerously-skip-permissions` in headless tools (bg, batch,
- * delegate) when the caller did not say. Print mode cannot answer permission
- * prompts, so skipping them is the default — but an explicit `mode` is the
- * caller's chosen permission policy, and skip-permissions would override it.
- */
-export function defaultSkipPermissions(mode?: string): boolean {
-  return !mode;
-}
+export { defaultSkipPermissions } from "./skipPermissions.js";
 
 /**
  * A caller passed options that cannot work together (or an unknown value).

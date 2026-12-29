@@ -57,6 +57,7 @@ claude mcp add antigravity -- npx -y @trishchuk/antigravity-mcp-server
 | `delegate-antigravity`               | Long multi-step tasks: runs detached in its own git worktree, on the Orchestrator model by default; live `status`, follow-up `continue` turns, `result` with the agent report + diff. |
 | `list-sessions`                      | List / delete / clear conversation sessions.                                                                                                                                          |
 | `list-projects`                      | List Antigravity projects on this machine (ID, name, folders).                                                                                                                        |
+| `list-conversations`                 | List saved Antigravity conversations (ID, title, last activity, running state), optionally filtered to one project.                                                                   |
 | `list-models`                        | Available models (`agy models`) grouped by family, with the `effort` levels each accepts and what it is for.                                                                          |
 | `health`                             | Diagnose CLI installation, authentication, models, and session state.                                                                                                                 |
 | `ping`, `Help`, `version`, `metrics` | Utilities.                                                                                                                                                                            |
@@ -110,6 +111,8 @@ Antigravity groups conversations into projects. Without `--project`, the CLI use
 To pin every conversation to one project, set `AGY_MCP_PROJECT` to a project ID or name in the MCP server environment, or pass `project` on a tool call. Per-call `project` overrides the environment. The connector resolves the value to a project ID, passes `agy --project <id>`, and fails if the project does not exist. An unknown `--project` does **not** fail inside agy 1.6.5: the CLI prints `warning: project "<value>" not found` and continues in `default-cli-project`, so the connector validates first.
 
 When a project is configured, resuming a conversation checks `conversation_summaries.db` and refuses to continue a conversation that belongs to another project. `continueLatest` is rejected in that mode because `--continue` follows the workspace, not the configured project.
+
+`list-conversations` returns saved conversations with enough information to resume one (`conversationId`, title or summary, last activity, running state). It uses `agy conversations list --limit 0` and joins project membership from `~/.gemini/antigravity-cli/conversation_summaries.db`. Print-mode conversations are included. Pass `project` or set `AGY_MCP_PROJECT` to list only that project. `list-sessions` remains the in-memory connector session table and is still lost on restart.
 
 `--project` does not change the process working directory. Delegate still creates its git worktree under `~/.agy-mcp/delegations/` and runs agy there; `--project` only selects the Antigravity project for that conversation.
 

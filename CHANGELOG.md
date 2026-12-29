@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   delegate runs. The connector resolves the ID, passes `--project`, and fails
   when the project is missing. Resume refuses to cross into another project.
   Unset keeps today's default-cli-project behaviour.
+- `list-conversations` lists saved Antigravity conversations, including ones
+  started outside this process or before a restart, and can filter to one
+  project. Each row has a conversation ID, title or summary, last activity
+  and running state.
 - `AGY_MCP_DEFAULT_SKIP_PERMISSIONS` lets an operator change the default
   `--dangerously-skip-permissions` behaviour of `bg-antigravity`,
   `batch-antigravity` and `delegate-antigravity` (including `continue`).

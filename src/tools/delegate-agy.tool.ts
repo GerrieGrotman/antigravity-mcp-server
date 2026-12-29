@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defaultSkipPermissions } from "../utils/agyCommandBuilder.js";
+import { resolveHeadlessSkipPermissions } from "../utils/skipPermissions.js";
 import {
   existsSync,
   mkdirSync,
@@ -492,9 +492,10 @@ async function executeUnlocked(
       const options = {
         effort: args.effort as string | undefined,
         mode: args.mode as string | undefined,
-        skipPermissions:
-          (args.skipPermissions as boolean | undefined) ??
-          defaultSkipPermissions(args.mode as string | undefined),
+        // Store the caller's choice (possibly omitted) so continue re-resolves
+        // against the current operator default instead of freezing the start-
+        // time default into later turns.
+        skipPermissions: args.skipPermissions as boolean | undefined,
         sandbox: args.sandbox as boolean | undefined,
         timeoutMs: (args.timeout as number | undefined) ?? DEFAULT_TIMEOUT_MS,
       };
@@ -668,8 +669,10 @@ async function executeUnlocked(
           model: delegation.model,
           effort: opts.effort,
           mode: opts.mode,
-          skipPermissions:
-            opts.skipPermissions ?? defaultSkipPermissions(opts.mode),
+          skipPermissions: resolveHeadlessSkipPermissions(
+            opts.skipPermissions,
+            opts.mode,
+          ),
           sandbox: opts.sandbox,
           timeoutMs:
             (args.timeout as number | undefined) ??

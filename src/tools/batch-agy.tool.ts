@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defaultSkipPermissions } from "../utils/agyCommandBuilder.js";
+import { resolveHeadlessSkipPermissions } from "../utils/skipPermissions.js";
 import { UnifiedTool, StructuredToolResult, toolError } from "./registry.js";
 import { executeAgy } from "../utils/agyExecutor.js";
 import { MODELS } from "../constants.js";
@@ -159,9 +159,10 @@ export const batchAgyTool: UnifiedTool = {
             model: model as string,
             effort: effort as string | undefined,
             mode: mode as string | undefined,
-            skipPermissions:
-              (skipPermissions as boolean | undefined) ??
-              defaultSkipPermissions(mode as string | undefined),
+            skipPermissions: resolveHeadlessSkipPermissions(
+              skipPermissions as boolean | undefined,
+              mode as string | undefined,
+            ),
             timeout: timeout as number,
             workingDir: workingDir as string,
           },

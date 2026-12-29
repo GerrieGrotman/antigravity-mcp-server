@@ -1,6 +1,5 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import {
   mkdirSync,
   mkdtempSync,
@@ -8,6 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { createSqliteDb } from "./testSqlite.js";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { CLI } from "../constants.js";
@@ -43,7 +43,7 @@ const CONV_B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
 const dbDir = join(home, ".gemini", "antigravity-cli");
 mkdirSync(dbDir, { recursive: true });
 const db = join(dbDir, "conversation_summaries.db");
-execFileSync("sqlite3", [
+createSqliteDb(
   db,
   `CREATE TABLE conversation_summaries (
      conversation_id TEXT PRIMARY KEY,
@@ -60,7 +60,7 @@ execFileSync("sqlite3", [
    INSERT INTO conversation_summaries VALUES
      ('${CONV_A}', 'in alpha', 'p', '2026-12-01 10:00', 'CASCADE_RUN_STATUS_IDLE', 'proj-a', 0, 0, 1, ''),
      ('${CONV_B}', 'in default', 'p', '2026-12-01 11:00', 'CASCADE_RUN_STATUS_RUNNING', 'default-cli-project', 1, 0, 1, '');`,
-]);
+);
 
 const { AgyCommandBuilder } = await import("./agyCommandBuilder.js");
 const {

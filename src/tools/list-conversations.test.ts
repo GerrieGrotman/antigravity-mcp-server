@@ -1,6 +1,5 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import {
   chmodSync,
   mkdirSync,
@@ -9,6 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { createSqliteDb } from "../utils/testSqlite.js";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -29,7 +29,7 @@ writeFileSync(
   JSON.stringify({ id: "proj-a", name: "Alpha", projectResources: {} }),
 );
 mkdirSync(join(home, ".gemini", "antigravity-cli"), { recursive: true });
-execFileSync("sqlite3", [
+createSqliteDb(
   join(home, ".gemini", "antigravity-cli", "conversation_summaries.db"),
   `CREATE TABLE conversation_summaries (
      conversation_id TEXT PRIMARY KEY,
@@ -40,7 +40,7 @@ execFileSync("sqlite3", [
    INSERT INTO conversation_summaries VALUES
      ('${CONV_A}', 'Alpha chat', 'preview a', '2026-12-02 09:00', 'CASCADE_RUN_STATUS_IDLE', 'proj-a', 0, 0, 1, ''),
      ('${CONV_B}', 'Other chat', 'preview b', '2026-12-02 10:00', 'CASCADE_RUN_STATUS_RUNNING', 'default-cli-project', 1, 0, 1, '');`,
-]);
+);
 
 writeFileSync(
   join(bin, "agy"),

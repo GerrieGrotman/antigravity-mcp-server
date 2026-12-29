@@ -128,7 +128,7 @@ The built-in conversations skill documents `ConversationService.UpdateConversati
 
 Unset `AGY_MCP_PROJECT` and an omitted `project` argument keep today's behaviour: no `--project` flag.
 
-`create-project` runs `agy --new-project -p "..." --output-format json` in the chosen working folder. On CLI 1.6.5 that creates a project named after the folder and attaches the folder as a resource. The connector does not write project files itself. To rename a project or attach extra folders, use interactive `/projects` in `agy`.
+`create-project` runs `agy --new-project -p "..." --output-format json` in the chosen working folder. On CLI 1.6.5 that creates a project named after the folder and attaches the folder as a resource. Pass optional `model` to choose the initialization model; omit it to use the CLI default. The initialization run uses the same read-only `--settings` overlay as plan/review, so it cannot modify the folder. The connector does not write project files itself. To rename a project or attach extra folders, use interactive `/projects` in `agy`.
 
 ## Sessions and conversation resume
 

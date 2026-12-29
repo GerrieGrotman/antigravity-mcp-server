@@ -15,6 +15,12 @@ const createProjectArgsSchema = z.object({
     .describe(
       "Optional print-mode prompt used to start the new project. Defaults to a short initialization prompt.",
     ),
+  model: z
+    .string()
+    .optional()
+    .describe(
+      "Optional model override for the initialization conversation. Omit to use the Antigravity CLI default.",
+    ),
   timeout: z
     .number()
     .int()
@@ -50,6 +56,7 @@ export const createProjectTool: UnifiedTool = {
       const created = await createProject({
         workingDir: args.workingDir as string | undefined,
         prompt: args.prompt as string | undefined,
+        model: args.model as string | undefined,
         timeoutMs: args.timeout as number | undefined,
       });
       const folders = created.project.folders.length

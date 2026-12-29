@@ -63,4 +63,16 @@ test("create-project runs agy --new-project and returns the new project", async 
   assert.match(argv, /--new-project/);
   assert.match(argv, /--output-format/);
   assert.match(argv, /json/);
+  assert.match(argv, /--settings/);
+  assert.match(argv, /agentMode/);
+});
+
+test("create-project passes an optional model", async () => {
+  await createProjectTool.execute({
+    workingDir: work,
+    model: "gemini-4-hydrogen-high",
+  });
+  const argv = readFileSync(join(home, "argv.txt"), "utf8");
+  assert.match(argv, /--model/);
+  assert.match(argv, /gemini-4-hydrogen-high/);
 });

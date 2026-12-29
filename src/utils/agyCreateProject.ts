@@ -1,5 +1,5 @@
 import { executeCommandDetailed } from "./commandExecutor.js";
-import { CLI } from "../constants.js";
+import { CLI, READ_ONLY_SETTINGS } from "../constants.js";
 import { AgyProject, listProjects } from "./agyProjects.js";
 import { resolveWorkingDirectory } from "./workingDirResolver.js";
 
@@ -33,6 +33,7 @@ function parseConversationId(stdout: string): string | undefined {
 export async function createProject(opts: {
   workingDir?: string;
   prompt?: string;
+  model?: string;
   timeoutMs?: number;
 }): Promise<CreatedProject> {
   const cwd =
@@ -44,19 +45,27 @@ export async function createProject(opts: {
   const timeoutMs =
     opts.timeoutMs && opts.timeoutMs > 0 ? opts.timeoutMs : 120000;
 
-  const result = await executeCommandDetailed(
-    CLI.COMMANDS.AGY,
-    [
-      CLI.FLAGS.NEW_PROJECT,
-      CLI.FLAGS.OUTPUT_FORMAT,
-      "json",
-      CLI.FLAGS.PRINT_TIMEOUT,
-      `${Math.max(1, Math.ceil(timeoutMs / 1000))}s`,
-      CLI.FLAGS.PRINT,
-      prompt,
-    ],
-    { cwd, timeoutMs: timeoutMs + 15000 },
+  const args: string[] = [CLI.FLAGS.NEW_PROJECT];
+  if (opts.model?.trim()) {
+    args.push(CLI.FLAGS.MODEL, opts.model.trim());
+  }
+  // Initialization must not edit the folder: Default mode, allow-rules
+  // suspended, same overlay the read-only tools use.
+  args.push(
+    CLI.FLAGS.SETTINGS,
+    READ_ONLY_SETTINGS,
+    CLI.FLAGS.OUTPUT_FORMAT,
+    "json",
+    CLI.FLAGS.PRINT_TIMEOUT,
+    `${Math.max(1, Math.ceil(timeoutMs / 1000))}s`,
+    CLI.FLAGS.PRINT,
+    prompt,
   );
+
+  const result = await executeCommandDetailed(CLI.COMMANDS.AGY, args, {
+    cwd,
+    timeoutMs: timeoutMs + 15000,
+  });
 
   const created = listProjects().filter((p) => !before.has(p.id));
   const project =

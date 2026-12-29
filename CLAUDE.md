@@ -26,7 +26,8 @@ Release: bump `version` in `package.json` **and** both `version` fields in `serv
 - `src/utils/sessionStorage.ts` — in-memory sessions keyed by workspace hash; maps internal `sessionId` → native agy conversation UUID. `withSessionLock` serializes concurrent calls sharing a sessionId.
 - `src/utils/bgTaskManager.ts` — detached background agy processes. State in `~/.agy-mcp/bg/`: `<id>.json` (meta), `<id>.log` (stderr; text tasks: merged stdout/stderr), `<id>.out` (stream-json stdout of structured tasks), `<id>.agylog` (agy's own `--log-file`, conversation-ID source). Bg/batch/delegate default to `--dangerously-skip-permissions` unless a `mode` is given (`defaultSkipPermissions`); `mode: plan` + skipPermissions is rejected by the builder.
 - `delegate-antigravity` (long tasks) builds on bgTaskManager: git worktree under `~/.agy-mcp/delegations/`, branch `agy/<rand>`, Orchestrator model by default (`pickOrchestrator`), stream-json output; actions start/status/continue/result/stop/list; diffs against the resolved base SHA.
-- `list-conversations` merges `agy conversations list --limit 0` with `conversation_summaries.db` so callers can resume conversations started outside this process.
+- `list-conversations` merges `agy conversations list --limit 0` with `conversation_summaries.db` so callers can resume conversations started outside this process. Archived conversations are hidden by default.
+- Archive: no `agy conversations archive`. ConversationService needs LS address + CSRF given only to the agent's own shell — do not scrape tokens or write annotation pbtxt. Connector archive state lives in `~/.agy-mcp/archived-conversations.json`; native `annotations/<id>.pbtxt` `archived:true` is also treated as archived. Connector archive does not change Agent View.
 
 ## Key agy CLI facts (v1.5.9)
 

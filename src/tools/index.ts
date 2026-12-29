@@ -11,6 +11,7 @@ import { listSessionsTool } from "./list-sessions.tool.js";
 import { listProjectsTool } from "./list-projects.tool.js";
 import { listConversationsTool } from "./list-conversations.tool.js";
 import { createProjectTool } from "./create-project.tool.js";
+import { archiveConversationTool } from "./archive-conversation.tool.js";
 import { healthTool } from "./health.tool.js";
 import {
   pingTool,
@@ -33,6 +34,7 @@ toolRegistry.push(
   listProjectsTool,
   listConversationsTool,
   createProjectTool,
+  archiveConversationTool,
   healthTool,
   listModelsTool,
   pingTool,

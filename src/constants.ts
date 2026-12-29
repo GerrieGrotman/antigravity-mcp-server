@@ -279,7 +279,7 @@ export interface ToolArguments {
   title?: string;
 
   // List-sessions
-  action?: "list" | "delete" | "clear";
+  action?: string;
 
   [key: string]:
     | string

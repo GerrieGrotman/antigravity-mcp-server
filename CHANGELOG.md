@@ -26,6 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   interactive `/projects` action. Optional `model` selects the
   initialization model; the init run is read-only so it cannot modify the
   folder.
+- `archive-conversation` archives or restores a conversation in connector
+  state under `~/.agy-mcp/`. `list-conversations` hides archived
+  conversations by default (`includeArchived: true` shows them) and also
+  treats Antigravity `annotations/<id>.pbtxt` `archived:true` as archived.
+  Connector-side archiving does not change Antigravity Agent View. There is
+  no supported CLI archive subcommand, and ConversationService is only
+  documented for the agent's own shell.
 
 ### Fixed
 

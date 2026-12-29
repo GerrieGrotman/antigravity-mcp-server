@@ -59,6 +59,7 @@ claude mcp add antigravity -- npx -y @trishchuk/antigravity-mcp-server
 | `list-projects`                      | List Antigravity projects on this machine (ID, name, folders).                                                                                                                        |
 | `list-conversations`                 | List saved Antigravity conversations (ID, title, last activity, running state), optionally filtered to one project.                                                                   |
 | `create-project`                     | Create an Antigravity project with `agy --new-project` for the working folder.                                                                                                        |
+| `archive-conversation`               | Archive or restore a conversation in this connector. Does not change Antigravity Agent View.                                                                                          |
 | `list-models`                        | Available models (`agy models`) grouped by family, with the `effort` levels each accepts and what it is for.                                                                          |
 | `health`                             | Diagnose CLI installation, authentication, models, and session state.                                                                                                                 |
 | `ping`, `Help`, `version`, `metrics` | Utilities.                                                                                                                                                                            |
@@ -111,7 +112,15 @@ To pin every conversation to one project, set `AGY_MCP_PROJECT` to a project ID 
 
 When a project is configured, resuming a conversation checks `conversation_summaries.db` and refuses to continue a conversation that belongs to another project. `continueLatest` is rejected in that mode because `--continue` follows the workspace, not the configured project.
 
-`list-conversations` returns saved conversations with enough information to resume one (`conversationId`, title or summary, last activity, running state). It uses `agy conversations list --limit 0` and joins project membership from `~/.gemini/antigravity-cli/conversation_summaries.db`. Print-mode conversations are included. Pass `project` or set `AGY_MCP_PROJECT` to list only that project. `list-sessions` remains the in-memory connector session table and is still lost on restart.
+`list-conversations` returns saved conversations with enough information to resume one (`conversationId`, title or summary, last activity, running state). It uses `agy conversations list --limit 0` and joins project membership from `~/.gemini/antigravity-cli/conversation_summaries.db`. Print-mode conversations are included. Pass `project` or set `AGY_MCP_PROJECT` to list only that project. Archived conversations are hidden unless `includeArchived: true`. `list-sessions` remains the in-memory connector session table and is still lost on restart.
+
+## Archiving conversations
+
+Antigravity CLI 1.6 can archive and restore conversations in Agent View (`F3`, or search `s:archived`). `agy conversations` only lists, deletes (`clean`) and compacts. There is no CLI subcommand to archive.
+
+The built-in conversations skill documents `ConversationService.UpdateConversation` with `annotations.archived`. That HTTP API needs `ANTIGRAVITY_LS_ADDRESS` and `ANTIGRAVITY_CSRF_TOKEN`, which Antigravity only gives to shell commands the agent itself runs. This connector does not scrape those tokens from processes or logs, and it does not write `~/.gemini/antigravity-cli/annotations/<id>.pbtxt` by hand.
+
+`archive-conversation` therefore keeps connector-side archive state under `~/.agy-mcp/archived-conversations.json`. `list-conversations` also treats a conversation as archived when Antigravity's annotation file contains `archived:true`. Connector-side archiving does **not** change Antigravity Agent View, `/resume`, or the desktop app. Restore in Agent View when the conversation was archived there. Do not use `agy conversations clean` as a substitute for archive: that deletes the transcript.
 
 `--project` does not change the process working directory. Delegate still creates its git worktree under `~/.agy-mcp/delegations/` and runs agy there; `--project` only selects the Antigravity project for that conversation.
 

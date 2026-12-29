@@ -83,3 +83,25 @@ test("list-conversations filters to the requested project and keeps print-mode r
   assert.equal(conversations[0].projectId, "proj-a");
   assert.match(result.text, /Alpha chat/);
 });
+
+test("list-conversations hides connector-archived conversations by default", async () => {
+  const { archiveConversation } = await import("../utils/agyArchiveStore.js");
+  archiveConversation(CONV_A);
+  const hidden = await listConversationsTool.execute({ project: "Alpha" });
+  if (
+    !hidden ||
+    typeof hidden !== "object" ||
+    !("structuredContent" in hidden)
+  ) {
+    assert.fail("expected structured list-conversations result");
+  }
+  assert.equal((hidden.structuredContent.conversations as unknown[]).length, 0);
+  const shown = await listConversationsTool.execute({
+    project: "Alpha",
+    includeArchived: true,
+  });
+  if (!shown || typeof shown !== "object" || !("structuredContent" in shown)) {
+    assert.fail("expected structured list-conversations result");
+  }
+  assert.equal((shown.structuredContent.conversations as unknown[]).length, 1);
+});

@@ -34,6 +34,12 @@ const planArgsSchema = z.object({
   model: z.string().optional(),
   effort: effortSchema,
   project: projectSchema,
+  conversationId: z
+    .string()
+    .optional()
+    .describe(
+      "Native Antigravity conversation ID to continue (--conversation). When a project is configured, the conversation must belong to that project.",
+    ),
   workingDir: z.string().optional(),
   timeout: z
     .number()
@@ -142,6 +148,7 @@ export const planAgyTool: UnifiedTool = {
           model: args.model as string | undefined,
           effort: args.effort as string | undefined,
           project: args.project as string | undefined,
+          conversationId: args.conversationId as string | undefined,
           workingDir: args.workingDir as string | undefined,
           timeout: args.timeout as number | undefined,
           // Plan-only: Default agent mode, so writes are auto-denied.

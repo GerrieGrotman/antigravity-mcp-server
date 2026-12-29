@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `create-project` creates an Antigravity project with `agy --new-project`.
   The CLI names the project after the working folder. Renaming stays an
   interactive `/projects` action.
+- `plan-antigravity` and `bg-antigravity` `action=start` accept
+  `conversationId` to continue an existing conversation, with the same
+  project membership check as `ask-antigravity`.
 - Tools that start an Antigravity conversation keep their existing text
   output and also return `conversationId` in `structuredContent`, so callers
   can continue without guessing the ID from `list-conversations`.

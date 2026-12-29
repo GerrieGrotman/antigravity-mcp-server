@@ -17,6 +17,7 @@ import {
 } from "../utils/sessionStorage.js";
 import { resolveWorkingDirectory } from "../utils/workingDirResolver.js";
 import { effortSchema, modeSchema } from "./sharedSchemas.js";
+import { resolveAskSkipPermissions } from "../utils/skipPermissions.js";
 
 const askAgyArgsSchema = z.object({
   prompt: z
@@ -171,7 +172,9 @@ export const askAgyTool: UnifiedTool = {
             model: model as string,
             effort: effort as string | undefined,
             mode: mode as string | undefined,
-            skipPermissions: Boolean(skipPermissions),
+            skipPermissions: resolveAskSkipPermissions(
+              skipPermissions as boolean | undefined,
+            ),
             sandbox: Boolean(sandbox),
             cd: cd as string,
             workingDir: resolvedWorkingDir,

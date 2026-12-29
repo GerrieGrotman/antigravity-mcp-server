@@ -12,7 +12,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { DEFAULT_SKIP_PERMISSIONS_ENV } from "./skipPermissions.js";
+import {
+  ALLOW_SKIP_PERMISSIONS_ENV,
+  DEFAULT_SKIP_PERMISSIONS_ENV,
+} from "./skipPermissions.js";
 
 // bgTaskManager and delegate store state under ~/.agy-mcp; point HOME at a
 // scratch dir before those modules compute their paths.
@@ -44,6 +47,7 @@ const { startBgTask, getBgTask } = await import("./bgTaskManager.js");
 const { batchAgyTool } = await import("../tools/batch-agy.tool.js");
 const { bgAgyTool } = await import("../tools/bg-agy.tool.js");
 const { delegateAgyTool } = await import("../tools/delegate-agy.tool.js");
+const { askAgyTool } = await import("../tools/ask-agy.tool.js");
 
 after(() => {
   process.env.PATH = oldPath;
@@ -60,13 +64,25 @@ function git(cwd: string, ...args: string[]): string {
   ).trim();
 }
 
-function withSkipEnv(value: string | undefined, fn: () => Promise<void>) {
-  const saved = process.env[DEFAULT_SKIP_PERMISSIONS_ENV];
-  if (value === undefined) delete process.env[DEFAULT_SKIP_PERMISSIONS_ENV];
-  else process.env[DEFAULT_SKIP_PERMISSIONS_ENV] = value;
+function withSkipEnv(
+  vars: { defaultSkip?: string; allowSkip?: string },
+  fn: () => Promise<void>,
+) {
+  const savedDefault = process.env[DEFAULT_SKIP_PERMISSIONS_ENV];
+  const savedAllow = process.env[ALLOW_SKIP_PERMISSIONS_ENV];
+  if (vars.defaultSkip === undefined)
+    delete process.env[DEFAULT_SKIP_PERMISSIONS_ENV];
+  else process.env[DEFAULT_SKIP_PERMISSIONS_ENV] = vars.defaultSkip;
+  if (vars.allowSkip === undefined)
+    delete process.env[ALLOW_SKIP_PERMISSIONS_ENV];
+  else process.env[ALLOW_SKIP_PERMISSIONS_ENV] = vars.allowSkip;
   return fn().finally(() => {
-    if (saved === undefined) delete process.env[DEFAULT_SKIP_PERMISSIONS_ENV];
-    else process.env[DEFAULT_SKIP_PERMISSIONS_ENV] = saved;
+    if (savedDefault === undefined)
+      delete process.env[DEFAULT_SKIP_PERMISSIONS_ENV];
+    else process.env[DEFAULT_SKIP_PERMISSIONS_ENV] = savedDefault;
+    if (savedAllow === undefined)
+      delete process.env[ALLOW_SKIP_PERMISSIONS_ENV];
+    else process.env[ALLOW_SKIP_PERMISSIONS_ENV] = savedAllow;
   });
 }
 
@@ -87,7 +103,7 @@ test(
   "unset default still passes --dangerously-skip-permissions to a background start",
   { skip: process.platform === "win32" },
   async () => {
-    await withSkipEnv(undefined, async () => {
+    await withSkipEnv({}, async () => {
       const meta = await startBgTask("hi", { workingDir: work });
       await waitForTask(meta.taskId);
       assert.match(spawnedArgv(), /--dangerously-skip-permissions/);
@@ -99,7 +115,7 @@ test(
   "AGY_MCP_DEFAULT_SKIP_PERMISSIONS=false omits the flag on background start",
   { skip: process.platform === "win32" },
   async () => {
-    await withSkipEnv("false", async () => {
+    await withSkipEnv({ defaultSkip: "false" }, async () => {
       const started = (await bgAgyTool.execute({
         action: "start",
         prompt: "hi",
@@ -115,7 +131,7 @@ test(
   "an explicit skipPermissions:true still skips when the operator default is false",
   { skip: process.platform === "win32" },
   async () => {
-    await withSkipEnv("false", async () => {
+    await withSkipEnv({ defaultSkip: "false" }, async () => {
       const meta = await startBgTask("hi", {
         workingDir: work,
         skipPermissions: true,
@@ -130,7 +146,7 @@ test(
   "batch-antigravity honours AGY_MCP_DEFAULT_SKIP_PERMISSIONS=false",
   { skip: process.platform === "win32" },
   async () => {
-    await withSkipEnv("false", async () => {
+    await withSkipEnv({ defaultSkip: "false" }, async () => {
       const r = (await batchAgyTool.execute({
         tasks: [{ task: "noop" }],
         workingDir: work,
@@ -145,7 +161,7 @@ test(
   "unset batch default still passes --dangerously-skip-permissions",
   { skip: process.platform === "win32" },
   async () => {
-    await withSkipEnv(undefined, async () => {
+    await withSkipEnv({}, async () => {
       await batchAgyTool.execute({
         tasks: [{ task: "noop" }],
         workingDir: work,
@@ -166,7 +182,7 @@ test(
     git(repo, "add", ".");
     git(repo, "commit", "-qm", "init");
 
-    await withSkipEnv("false", async () => {
+    await withSkipEnv({ defaultSkip: "false" }, async () => {
       const started = (await delegateAgyTool.execute({
         action: "start",
         task: "noop",
@@ -185,6 +201,68 @@ test(
       } as any)) as any;
       assert.equal(continued.isError, undefined);
       await waitForTask(continued.structuredContent.turnTaskId);
+      assert.doesNotMatch(spawnedArgv(), /--dangerously-skip-permissions/);
+    });
+  },
+);
+
+test(
+  "AGY_MCP_ALLOW_SKIP_PERMISSIONS=false rejects an explicit skipPermissions request",
+  { skip: process.platform === "win32" },
+  async () => {
+    await withSkipEnv({ allowSkip: "false" }, async () => {
+      const bg = (await bgAgyTool.execute({
+        action: "start",
+        prompt: "hi",
+        workingDir: work,
+        skipPermissions: true,
+      } as any)) as any;
+      assert.equal(bg.isError, true);
+      assert.match(bg.text, /AGY_MCP_ALLOW_SKIP_PERMISSIONS=false/);
+
+      const batch = (await batchAgyTool.execute({
+        tasks: [{ task: "noop" }],
+        workingDir: work,
+        skipPermissions: true,
+      } as any)) as any;
+      assert.equal(batch.isError, true);
+      assert.match(batch.text, /AGY_MCP_ALLOW_SKIP_PERMISSIONS=false/);
+
+      const ask = (await askAgyTool.execute({
+        prompt: "hi",
+        workingDir: work,
+        skipPermissions: true,
+        dryRun: true,
+      } as any)) as any;
+      assert.equal(ask.isError, true);
+      assert.match(ask.text, /AGY_MCP_ALLOW_SKIP_PERMISSIONS=false/);
+
+      const repo = join(work, "lock-repo");
+      mkdirSync(repo, { recursive: true });
+      git(repo, "init", "-q");
+      writeFileSync(join(repo, "a.txt"), "a\n");
+      git(repo, "add", ".");
+      git(repo, "commit", "-qm", "init");
+      const delegated = (await delegateAgyTool.execute({
+        action: "start",
+        task: "noop",
+        workingDir: repo,
+        model: "gemini-4-hydrogen",
+        skipPermissions: true,
+      } as any)) as any;
+      assert.equal(delegated.isError, true);
+      assert.match(delegated.text, /AGY_MCP_ALLOW_SKIP_PERMISSIONS=false/);
+    });
+  },
+);
+
+test(
+  "AGY_MCP_ALLOW_SKIP_PERMISSIONS=false omits the flag on an unattended background start",
+  { skip: process.platform === "win32" },
+  async () => {
+    await withSkipEnv({ allowSkip: "false" }, async () => {
+      const meta = await startBgTask("hi", { workingDir: work });
+      await waitForTask(meta.taskId);
       assert.doesNotMatch(spawnedArgv(), /--dangerously-skip-permissions/);
     });
   },

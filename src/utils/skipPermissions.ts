@@ -9,11 +9,16 @@
  * `AGY_MCP_DEFAULT_SKIP_PERMISSIONS` replaces the headless default when set.
  * Unset keeps today's behaviour. An explicit `skipPermissions` argument still
  * wins, and an explicit `mode` still turns the default off.
+ *
+ * `AGY_MCP_ALLOW_SKIP_PERMISSIONS=false` is an opt-in lock: no run may pass
+ * `--dangerously-skip-permissions`, including an explicit `skipPermissions:
+ * true`. Unset or true leaves caller overrides allowed.
  */
 
 import { Logger } from "./logger.js";
 
 export const DEFAULT_SKIP_PERMISSIONS_ENV = "AGY_MCP_DEFAULT_SKIP_PERMISSIONS";
+export const ALLOW_SKIP_PERMISSIONS_ENV = "AGY_MCP_ALLOW_SKIP_PERMISSIONS";
 
 /**
  * Parse a boolean environment flag. Unset or empty → undefined. Unrecognized
@@ -40,6 +45,24 @@ export function envDefaultSkipPermissions(): boolean | undefined {
 }
 
 /**
+ * Whether callers may request `--dangerously-skip-permissions`. Only an
+ * explicit `AGY_MCP_ALLOW_SKIP_PERMISSIONS=false` turns this off.
+ */
+export function skipPermissionsAllowed(): boolean {
+  return parseEnvFlag(ALLOW_SKIP_PERMISSIONS_ENV) !== false;
+}
+
+function rejectSkipPermissions(): never {
+  throw new Error(
+    `Invalid arguments: skipPermissions is disabled by ${ALLOW_SKIP_PERMISSIONS_ENV}=false.`,
+  );
+}
+
+function assertSkipPermissionsAllowed(explicit: boolean | undefined): void {
+  if (explicit && !skipPermissionsAllowed()) rejectSkipPermissions();
+}
+
+/**
  * Default for `--dangerously-skip-permissions` in headless tools (bg, batch,
  * delegate) when the caller did not say. Print mode cannot answer permission
  * prompts, so skipping them is the default — but an explicit `mode` is the
@@ -48,18 +71,32 @@ export function envDefaultSkipPermissions(): boolean | undefined {
  * keeps the historical behaviour.
  */
 export function defaultSkipPermissions(mode?: string): boolean {
+  if (!skipPermissionsAllowed()) return false;
   if (mode) return false;
   return envDefaultSkipPermissions() ?? true;
 }
 
 /**
  * Resolve skipPermissions for a headless tool. An explicit argument always
- * wins; otherwise {@link defaultSkipPermissions} applies.
+ * wins unless {@link skipPermissionsAllowed} is false; otherwise
+ * {@link defaultSkipPermissions} applies.
  */
 export function resolveHeadlessSkipPermissions(
   explicit: boolean | undefined,
   mode?: string,
 ): boolean {
+  assertSkipPermissionsAllowed(explicit);
   if (explicit !== undefined) return explicit;
   return defaultSkipPermissions(mode);
+}
+
+/**
+ * Resolve skipPermissions for ask-antigravity. The historical default stays
+ * off; the operator lock still rejects an explicit skip.
+ */
+export function resolveAskSkipPermissions(
+  explicit: boolean | undefined,
+): boolean {
+  assertSkipPermissionsAllowed(explicit);
+  return Boolean(explicit);
 }

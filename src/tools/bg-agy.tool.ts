@@ -133,10 +133,19 @@ export const bgAgyTool: UnifiedTool = {
         );
       }
 
+      for (let i = 0; i < 8 && !meta.conversationId; i++) {
+        await new Promise((r) => setTimeout(r, 50));
+        meta = getBgTask(meta.taskId) ?? meta;
+      }
       const m = formatMeta(meta);
       return {
-        text: `✅ Background task started\n\ntaskId: ${meta.taskId}\npid: ${meta.pid}\nworkingDir: ${meta.workingDir ?? "(default)"}\n\nPoll with:  bg-antigravity action=status taskId=${meta.taskId}\nTail logs:  bg-antigravity action=tail taskId=${meta.taskId}\nStop:       bg-antigravity action=stop taskId=${meta.taskId}`,
-        structuredContent: { task: m },
+        text: `✅ Background task started\n\ntaskId: ${meta.taskId}\npid: ${meta.pid}\nworkingDir: ${meta.workingDir ?? "(default)"}${
+          meta.conversationId ? `\nconversationId: ${meta.conversationId}` : ""
+        }\n\nPoll with:  bg-antigravity action=status taskId=${meta.taskId}\nTail logs:  bg-antigravity action=tail taskId=${meta.taskId}\nStop:       bg-antigravity action=stop taskId=${meta.taskId}`,
+        structuredContent: {
+          task: m,
+          conversationId: meta.conversationId ?? null,
+        },
       };
     }
 

@@ -24,6 +24,7 @@ interface BatchTaskResult {
   status: "success" | "failed" | "skipped";
   output?: string;
   error?: string;
+  conversationId?: string;
 }
 
 const batchAgyArgsSchema = z.object({
@@ -180,6 +181,7 @@ export const batchAgyTool: UnifiedTool = {
             result.stderr.trim() ||
             result.output
           ).substring(0, 500),
+          conversationId: result.conversationId,
         };
         successCount++;
 

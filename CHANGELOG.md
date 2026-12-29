@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `create-project` creates an Antigravity project with `agy --new-project`.
   The CLI names the project after the working folder. Renaming stays an
   interactive `/projects` action.
+- Tools that start an Antigravity conversation keep their existing text
+  output and also return `conversationId` in `structuredContent`, so callers
+  can continue without guessing the ID from `list-conversations`.
 - `archive-conversation` archives or restores a conversation in connector
   state under `~/.agy-mcp/`. `list-conversations` hides archived
   conversations by default (`includeArchived: true` shows them) and also

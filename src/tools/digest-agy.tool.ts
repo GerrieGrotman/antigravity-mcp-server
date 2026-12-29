@@ -495,6 +495,7 @@ export const digestAgyTool: UnifiedTool = {
           outsideSkipped: stats.outsideSkipped,
           hitTotalCap: stats.hitTotalCap,
           answer: text,
+          conversationId: result.conversationId ?? null,
         },
       };
     } catch (error) {

@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   started outside this process or before a restart, and can filter to one
   project. Each row has a conversation ID, title or summary, last activity
   and running state.
+- `create-project` creates an Antigravity project with `agy --new-project`.
+  The CLI names the project after the working folder. Renaming stays an
+  interactive `/projects` action. Optional `model` selects the
+  initialization model; the init run is read-only so it cannot modify the
+  folder.
 
 ### Fixed
 

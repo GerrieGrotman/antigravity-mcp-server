@@ -58,6 +58,7 @@ claude mcp add antigravity -- npx -y @trishchuk/antigravity-mcp-server
 | `list-sessions`                      | List / delete / clear conversation sessions.                                                                                                                                          |
 | `list-projects`                      | List Antigravity projects on this machine (ID, name, folders).                                                                                                                        |
 | `list-conversations`                 | List saved Antigravity conversations (ID, title, last activity, running state), optionally filtered to one project.                                                                   |
+| `create-project`                     | Create an Antigravity project with `agy --new-project` for the working folder.                                                                                                        |
 | `list-models`                        | Available models (`agy models`) grouped by family, with the `effort` levels each accepts and what it is for.                                                                          |
 | `health`                             | Diagnose CLI installation, authentication, models, and session state.                                                                                                                 |
 | `ping`, `Help`, `version`, `metrics` | Utilities.                                                                                                                                                                            |
@@ -116,7 +117,7 @@ When a project is configured, resuming a conversation checks `conversation_summa
 
 Unset `AGY_MCP_PROJECT` and an omitted `project` argument keep today's behaviour: no `--project` flag.
 
-Create a project with `agy --new-project` from the folder that should belong to it (the CLI names the project after that folder), or interactively with `/projects` in `agy` if you need a custom name or extra folders.
+`create-project` runs `agy --new-project -p "..." --output-format json` in the chosen working folder. On CLI 1.6.5 that creates a project named after the folder and attaches the folder as a resource. Pass optional `model` to choose the initialization model; omit it to use the CLI default. The initialization run uses the same read-only `--settings` overlay as plan/review, so it cannot modify the folder. The connector does not write project files itself. To rename a project or attach extra folders, use interactive `/projects` in `agy`.
 
 ## Sessions and conversation resume
 

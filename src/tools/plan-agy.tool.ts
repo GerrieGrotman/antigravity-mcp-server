@@ -3,7 +3,7 @@ import { UnifiedTool, toolError } from "./registry.js";
 import { executeAgy, emptyResponseNote } from "../utils/agyExecutor.js";
 import { formatAgyResponseForMCP } from "../utils/outputParser.js";
 import { createAgyError, formatErrorForUser } from "../utils/errorTypes.js";
-import { effortSchema } from "./sharedSchemas.js";
+import { effortSchema, projectSchema } from "./sharedSchemas.js";
 
 const planArgsSchema = z.object({
   goal: z
@@ -33,6 +33,7 @@ const planArgsSchema = z.object({
     ),
   model: z.string().optional(),
   effort: effortSchema,
+  project: projectSchema,
   workingDir: z.string().optional(),
   timeout: z
     .number()
@@ -140,6 +141,7 @@ export const planAgyTool: UnifiedTool = {
         {
           model: args.model as string | undefined,
           effort: args.effort as string | undefined,
+          project: args.project as string | undefined,
           workingDir: args.workingDir as string | undefined,
           timeout: args.timeout as number | undefined,
           // Plan-only: Default agent mode, so writes are auto-denied.

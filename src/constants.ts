@@ -230,6 +230,7 @@ export const CLI = {
   },
   ENV_VARS: {
     AGY_MCP_CWD: "AGY_MCP_CWD", // Primary: set in MCP client configuration
+    AGY_MCP_PROJECT: "AGY_MCP_PROJECT", // Default Antigravity project ID or name
     AGY_MCP_DEFAULT_SKIP_PERMISSIONS: "AGY_MCP_DEFAULT_SKIP_PERMISSIONS",
     AGY_MCP_ALLOW_SKIP_PERMISSIONS: "AGY_MCP_ALLOW_SKIP_PERMISSIONS",
     PWD: "PWD",
@@ -256,6 +257,7 @@ export interface ToolArguments {
 
   // Workspace
   addDirs?: string[]; // --add-dir (repeatable)
+  project?: string; // --project ID or name
 
   // Misc
   timeout?: number;

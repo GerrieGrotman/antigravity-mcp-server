@@ -6,7 +6,7 @@ import { createAgyError, formatErrorForUser } from "../utils/errorTypes.js";
 import { MODELS } from "../constants.js";
 import { Logger } from "../utils/logger.js";
 import { resolveWorkingDirectory } from "../utils/workingDirResolver.js";
-import { effortSchema } from "./sharedSchemas.js";
+import { effortSchema, projectSchema } from "./sharedSchemas.js";
 import { READ_ONLY_PROMPT_NOTE } from "../constants.js";
 
 const reviewAgyArgsSchema = z.object({
@@ -39,6 +39,7 @@ const reviewAgyArgsSchema = z.object({
       `Optional model override. Known: ${Object.values(MODELS).join(", ")}. If omitted, uses your Antigravity CLI default.`,
     ),
   effort: effortSchema,
+  project: projectSchema,
   workingDir: z
     .string()
     .optional()
@@ -178,6 +179,7 @@ export const reviewAgyTool: UnifiedTool = {
       title,
       model,
       effort,
+      project,
       workingDir,
       timeout,
     } = args;
@@ -223,6 +225,7 @@ export const reviewAgyTool: UnifiedTool = {
         {
           model: model as string | undefined,
           effort: effort as string | undefined,
+          project: project as string | undefined,
           workingDir: resolvedDir,
           timeoutMs: (timeout as number) || 600000,
           // The diff is untrusted input: run in Default agent mode so the

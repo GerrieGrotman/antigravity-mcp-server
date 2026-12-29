@@ -30,3 +30,11 @@ export const modeSchema = z
   .describe(
     "Agent mode (--mode): accept-edits, auto (sandboxed autonomy; not available on every account), or plan (answers go into a plan artifact).",
   );
+
+/** `--project`. ID or display name; omit to use AGY_MCP_PROJECT or the CLI default. */
+export const projectSchema = z
+  .string()
+  .optional()
+  .describe(
+    "Antigravity project ID or name (--project). Overrides AGY_MCP_PROJECT for this call. Unknown projects fail instead of falling back to default-cli-project.",
+  );

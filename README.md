@@ -105,7 +105,15 @@ Omit `model` and the server passes no `--model` flag, so the CLI's own default a
 
 Antigravity groups conversations into projects. Without `--project`, the CLI uses `default-cli-project`. There is no `agy projects` subcommand; `/projects` is interactive and is rejected in print mode.
 
-`list-projects` reads the project files the CLI stores under `~/.gemini/config/projects/` and returns each project's ID, name and folders. Use those IDs with later project-selection settings.
+`list-projects` reads the project files the CLI stores under `~/.gemini/config/projects/` and returns each project's ID, name and folders.
+
+To pin every conversation to one project, set `AGY_MCP_PROJECT` to a project ID or name in the MCP server environment, or pass `project` on a tool call. Per-call `project` overrides the environment. The connector resolves the value to a project ID, passes `agy --project <id>`, and fails if the project does not exist. An unknown `--project` does **not** fail inside agy 1.6.5: the CLI prints `warning: project "<value>" not found` and continues in `default-cli-project`, so the connector validates first.
+
+When a project is configured, resuming a conversation checks `conversation_summaries.db` and refuses to continue a conversation that belongs to another project. `continueLatest` is rejected in that mode because `--continue` follows the workspace, not the configured project.
+
+`--project` does not change the process working directory. Delegate still creates its git worktree under `~/.agy-mcp/delegations/` and runs agy there; `--project` only selects the Antigravity project for that conversation.
+
+Unset `AGY_MCP_PROJECT` and an omitted `project` argument keep today's behaviour: no `--project` flag.
 
 Create a project with `agy --new-project` from the folder that should belong to it (the CLI names the project after that folder), or interactively with `/projects` in `agy` if you need a custom name or extra folders.
 
@@ -136,6 +144,7 @@ Session storage is in-memory (lost on server restart). Configure with:
 - `AGY_SESSION_TTL_MS` — session TTL (default 24h)
 - `AGY_MAX_SESSIONS` — max stored sessions (default 50)
 - `AGY_MCP_CWD` — default working directory for `agy` runs. Resolution order: `workingDir` → `AGY_MCP_CWD` → the project root of an `@path` in your prompt (`ask`, `digest`, `delegate`) → the server's launch directory
+- `AGY_MCP_PROJECT` — default Antigravity project ID or name for every tool that starts a conversation. Unset keeps the CLI default (`default-cli-project`). A missing project is an error.
 - `AGY_MCP_DEFAULT_SKIP_PERMISSIONS` — default `--dangerously-skip-permissions` for `bg-antigravity`, `batch-antigravity` and `delegate-antigravity` (`true`/`false`). Unset keeps the historical default: skip unless the caller passed `skipPermissions` or an explicit `mode`. `false` stops those runs from skipping permission checks unless the caller passes `skipPermissions: true`.
 - `AGY_MCP_ALLOW_SKIP_PERMISSIONS` — set to `false` to forbid `--dangerously-skip-permissions` entirely, including an explicit `skipPermissions: true` on ask, batch, background and delegate. Unset or `true` leaves caller overrides allowed.
 

@@ -4,7 +4,7 @@ import { agyFailureText } from "../utils/errorTypes.js";
 import { Logger } from "../utils/logger.js";
 import { executeAgyCLI } from "../utils/agyExecutor.js";
 import { MODELS } from "../constants.js";
-import { effortSchema } from "./sharedSchemas.js";
+import { effortSchema, projectSchema } from "./sharedSchemas.js";
 import { READ_ONLY_PROMPT_NOTE } from "../constants.js";
 
 function buildBrainstormPrompt(config: {
@@ -121,6 +121,7 @@ const brainstormArgsSchema = z.object({
       `Optional model override. Known: ${Object.values(MODELS).join(", ")}. If omitted, uses your Antigravity CLI default.`,
     ),
   effort: effortSchema,
+  project: projectSchema,
   cd: z.string().optional().describe("Working directory"),
   methodology: z
     .enum([
@@ -181,6 +182,7 @@ export const brainstormTool: UnifiedTool = {
       prompt,
       model,
       effort,
+      project,
       cd,
       methodology = "auto",
       domain,
@@ -220,6 +222,7 @@ export const brainstormTool: UnifiedTool = {
         {
           model: model as string | undefined,
           effort: effort as string | undefined,
+          project: project as string | undefined,
           cd: cd as string | undefined,
           readOnly: true,
         },

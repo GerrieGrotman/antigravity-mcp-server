@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { UnifiedTool, toolError } from "./registry.js";
+import { withConversationId } from "./conversationResult.js";
 import { executeAgy } from "../utils/agyExecutor.js";
 import {
   formatAgyResponseForMCP,
@@ -16,7 +17,7 @@ import {
   withSessionLock,
 } from "../utils/sessionStorage.js";
 import { resolveWorkingDirectory } from "../utils/workingDirResolver.js";
-import { effortSchema, modeSchema } from "./sharedSchemas.js";
+import { effortSchema, modeSchema, projectSchema } from "./sharedSchemas.js";
 import { resolveAskSkipPermissions } from "../utils/skipPermissions.js";
 
 const askAgyArgsSchema = z.object({
@@ -36,6 +37,7 @@ const askAgyArgsSchema = z.object({
     ),
   effort: effortSchema,
   mode: modeSchema,
+  project: projectSchema,
   skipPermissions: z
     .boolean()
     .optional()
@@ -119,6 +121,7 @@ export const askAgyTool: UnifiedTool = {
       model,
       effort,
       mode,
+      project,
       skipPermissions,
       sandbox,
       cd,
@@ -172,6 +175,7 @@ export const askAgyTool: UnifiedTool = {
             model: model as string,
             effort: effort as string | undefined,
             mode: mode as string | undefined,
+            project: project as string | undefined,
             skipPermissions: resolveAskSkipPermissions(
               skipPermissions as boolean | undefined,
             ),
@@ -205,11 +209,13 @@ export const askAgyTool: UnifiedTool = {
           });
         }
 
-        return formatAgyResponseForMCP(
+        const text = formatAgyResponseForMCP(
           outputText,
           result.stderr,
           (responseMode as ResponseMode) || "clean",
         );
+        if (dryRun) return text;
+        return withConversationId(text, result.conversationId);
       } catch (error) {
         const agyErr = createAgyError(
           error instanceof Error ? error : String(error),

@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { UnifiedTool, toolError } from "./registry.js";
 import { executeCommandDetailed } from "../utils/commandExecutor.js";
-import { executeAgyCLI } from "../utils/agyExecutor.js";
+import { executeAgy } from "../utils/agyExecutor.js";
+import { formatAgyResponseForMCP } from "../utils/outputParser.js";
+import { withConversationId } from "./conversationResult.js";
 import { createAgyError, formatErrorForUser } from "../utils/errorTypes.js";
 import { MODELS } from "../constants.js";
 import { Logger } from "../utils/logger.js";
 import { resolveWorkingDirectory } from "../utils/workingDirResolver.js";
-import { effortSchema } from "./sharedSchemas.js";
+import { effortSchema, projectSchema } from "./sharedSchemas.js";
 import { READ_ONLY_PROMPT_NOTE } from "../constants.js";
 
 const reviewAgyArgsSchema = z.object({
@@ -39,6 +41,7 @@ const reviewAgyArgsSchema = z.object({
       `Optional model override. Known: ${Object.values(MODELS).join(", ")}. If omitted, uses your Antigravity CLI default.`,
     ),
   effort: effortSchema,
+  project: projectSchema,
   workingDir: z
     .string()
     .optional()
@@ -178,6 +181,7 @@ export const reviewAgyTool: UnifiedTool = {
       title,
       model,
       effort,
+      project,
       workingDir,
       timeout,
     } = args;
@@ -218,25 +222,32 @@ export const reviewAgyTool: UnifiedTool = {
 
       onProgress?.("Running Antigravity review...");
 
-      const response = await executeAgyCLI(
+      const result = await executeAgy(
         reviewPrompt,
         {
           model: model as string | undefined,
           effort: effort as string | undefined,
+          project: project as string | undefined,
           workingDir: resolvedDir,
-          timeoutMs: (timeout as number) || 600000,
+          timeout: (timeout as number) || 600000,
           // The diff is untrusted input: run in Default agent mode so the
           // reviewer cannot apply edits.
           readOnly: true,
+          concise: true,
         },
         onProgress,
+      );
+      const response = formatAgyResponseForMCP(
+        result.output,
+        result.stderr,
+        "clean",
       );
 
       const header = `## Code Review Results\n\n**Model:** ${model ?? "Antigravity CLI default"}\n${
         base ? `**Base:** ${base}\n` : ""
       }${commit ? `**Commit:** ${commit}\n` : ""}${title ? `**Title:** ${title}\n` : ""}\n`;
 
-      return header + response;
+      return withConversationId(header + response, result.conversationId);
     } catch (error) {
       Logger.error("Review failed:", error);
       const agyErr = createAgyError(

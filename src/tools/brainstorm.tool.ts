@@ -2,9 +2,11 @@ import { z } from "zod";
 import { UnifiedTool, toolError } from "./registry.js";
 import { agyFailureText } from "../utils/errorTypes.js";
 import { Logger } from "../utils/logger.js";
-import { executeAgyCLI } from "../utils/agyExecutor.js";
+import { executeAgy } from "../utils/agyExecutor.js";
+import { formatAgyResponseForMCP } from "../utils/outputParser.js";
+import { withConversationId } from "./conversationResult.js";
 import { MODELS } from "../constants.js";
-import { effortSchema } from "./sharedSchemas.js";
+import { effortSchema, projectSchema } from "./sharedSchemas.js";
 import { READ_ONLY_PROMPT_NOTE } from "../constants.js";
 
 function buildBrainstormPrompt(config: {
@@ -121,6 +123,7 @@ const brainstormArgsSchema = z.object({
       `Optional model override. Known: ${Object.values(MODELS).join(", ")}. If omitted, uses your Antigravity CLI default.`,
     ),
   effort: effortSchema,
+  project: projectSchema,
   cd: z.string().optional().describe("Working directory"),
   methodology: z
     .enum([
@@ -181,6 +184,7 @@ export const brainstormTool: UnifiedTool = {
       prompt,
       model,
       effort,
+      project,
       cd,
       methodology = "auto",
       domain,
@@ -215,15 +219,21 @@ export const brainstormTool: UnifiedTool = {
     );
 
     try {
-      return await executeAgyCLI(
+      const result = await executeAgy(
         enhancedPrompt,
         {
           model: model as string | undefined,
           effort: effort as string | undefined,
+          project: project as string | undefined,
           cd: cd as string | undefined,
           readOnly: true,
+          concise: true,
         },
         onProgress,
+      );
+      return withConversationId(
+        formatAgyResponseForMCP(result.output, result.stderr, "clean"),
+        result.conversationId,
       );
     } catch (error) {
       return toolError(agyFailureText(error, { model }));

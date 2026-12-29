@@ -27,7 +27,12 @@ import { resolveWorkingDirectory } from "../utils/workingDirResolver.js";
 import { fetchModels, pickOrchestrator } from "../utils/modelList.js";
 import { StreamSummary } from "../utils/streamJson.js";
 import { DEFAULT_MODEL } from "../constants.js";
-import { effortSchema, modeSchema, stopSignalSchema } from "./sharedSchemas.js";
+import {
+  effortSchema,
+  modeSchema,
+  projectSchema,
+  stopSignalSchema,
+} from "./sharedSchemas.js";
 
 /**
  * delegate-antigravity — hand a long, multi-step implementation task to
@@ -99,6 +104,7 @@ const delegateArgsSchema = z.object({
     "--effort for non-Orchestrator models (Orchestrator has a fixed thinking level).",
   ),
   mode: modeSchema,
+  project: projectSchema,
   skipPermissions: z
     .boolean()
     .optional()
@@ -158,6 +164,7 @@ interface DelegationMeta {
     skipPermissions?: boolean;
     sandbox?: boolean;
     timeoutMs?: number;
+    project?: string;
   };
   turns?: DelegationTurn[];
 }
@@ -498,6 +505,7 @@ async function executeUnlocked(
         skipPermissions: args.skipPermissions as boolean | undefined,
         sandbox: args.sandbox as boolean | undefined,
         timeoutMs: (args.timeout as number | undefined) ?? DEFAULT_TIMEOUT_MS,
+        project: args.project as string | undefined,
       };
 
       const prompt = buildDelegationPrompt({
@@ -516,6 +524,10 @@ async function executeUnlocked(
           structuredOutput: true,
           label: `delegate:${branchName}`,
         });
+        for (let i = 0; i < 8 && !meta.conversationId; i++) {
+          await new Promise((r) => setTimeout(r, 50));
+          meta = getBgTask(meta.taskId) ?? meta;
+        }
       } catch (err) {
         // Don't leave an orphaned worktree + branch behind.
         await runGit(actualRoot, [
@@ -559,6 +571,7 @@ async function executeUnlocked(
           baseBranch,
           baseSha,
           pid: meta.pid,
+          conversationId: meta.conversationId ?? null,
         },
       };
     }
@@ -679,6 +692,7 @@ async function executeUnlocked(
             opts.timeoutMs ??
             DEFAULT_TIMEOUT_MS,
           conversationId,
+          project: opts.project,
           workingDir: delegation.worktreePath,
           structuredOutput: true,
           label: `delegate:${delegation.branchName}#${turns.length + 1}`,

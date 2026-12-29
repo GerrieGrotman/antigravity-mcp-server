@@ -3,7 +3,7 @@ import { UnifiedTool, toolError } from "./registry.js";
 import { executeAgy, emptyResponseNote } from "../utils/agyExecutor.js";
 import { formatAgyResponseForMCP } from "../utils/outputParser.js";
 import { createAgyError, formatErrorForUser } from "../utils/errorTypes.js";
-import { effortSchema } from "./sharedSchemas.js";
+import { effortSchema, projectSchema } from "./sharedSchemas.js";
 
 const planArgsSchema = z.object({
   goal: z
@@ -33,6 +33,13 @@ const planArgsSchema = z.object({
     ),
   model: z.string().optional(),
   effort: effortSchema,
+  project: projectSchema,
+  conversationId: z
+    .string()
+    .optional()
+    .describe(
+      "Native Antigravity conversation ID to continue (--conversation). When a project is configured, the conversation must belong to that project.",
+    ),
   workingDir: z.string().optional(),
   timeout: z
     .number()
@@ -140,6 +147,8 @@ export const planAgyTool: UnifiedTool = {
         {
           model: args.model as string | undefined,
           effort: args.effort as string | undefined,
+          project: args.project as string | undefined,
+          conversationId: args.conversationId as string | undefined,
           workingDir: args.workingDir as string | undefined,
           timeout: args.timeout as number | undefined,
           // Plan-only: Default agent mode, so writes are auto-denied.
@@ -155,24 +164,46 @@ export const planAgyTool: UnifiedTool = {
           // Usually a denied permission: agy explains it on stderr (exit 0).
           return {
             text: emptyResponseNote(result.stderr),
-            structuredContent: { plan: null, raw: "" },
+            structuredContent: {
+              plan: null,
+              raw: "",
+              conversationId: result.conversationId ?? null,
+            },
           };
         }
         const parsed = tryExtractJson(text);
         if (parsed && typeof parsed === "object") {
           return {
             text: text,
-            structuredContent: { plan: parsed as Record<string, unknown> },
+            structuredContent: {
+              plan: parsed as Record<string, unknown>,
+              conversationId: result.conversationId ?? null,
+            },
           };
         }
         // Fallback: return raw text with a warning marker
         return {
           text: `⚠️ Could not parse JSON plan — returning raw output.\n\n${text}`,
-          structuredContent: { plan: null, raw: text },
+          structuredContent: {
+            plan: null,
+            raw: text,
+            conversationId: result.conversationId ?? null,
+          },
         };
       }
 
-      return formatAgyResponseForMCP(result.output, result.stderr, "clean");
+      const markdown = formatAgyResponseForMCP(
+        result.output,
+        result.stderr,
+        "clean",
+      );
+      return {
+        text: markdown,
+        structuredContent: {
+          plan: markdown,
+          conversationId: result.conversationId ?? null,
+        },
+      };
     } catch (error) {
       const agyErr = createAgyError(
         error instanceof Error ? error : String(error),

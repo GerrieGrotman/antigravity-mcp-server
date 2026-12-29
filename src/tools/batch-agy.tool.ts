@@ -3,7 +3,7 @@ import { resolveHeadlessSkipPermissions } from "../utils/skipPermissions.js";
 import { UnifiedTool, StructuredToolResult, toolError } from "./registry.js";
 import { executeAgy } from "../utils/agyExecutor.js";
 import { MODELS } from "../constants.js";
-import { effortSchema, modeSchema } from "./sharedSchemas.js";
+import { effortSchema, modeSchema, projectSchema } from "./sharedSchemas.js";
 
 const batchTaskSchema = z.object({
   task: z.string().describe("Atomic task description"),
@@ -24,6 +24,7 @@ interface BatchTaskResult {
   status: "success" | "failed" | "skipped";
   output?: string;
   error?: string;
+  conversationId?: string;
 }
 
 const batchAgyArgsSchema = z.object({
@@ -39,6 +40,7 @@ const batchAgyArgsSchema = z.object({
     ),
   effort: effortSchema,
   mode: modeSchema,
+  project: projectSchema,
   skipPermissions: z
     .boolean()
     .optional()
@@ -103,6 +105,7 @@ export const batchAgyTool: UnifiedTool = {
       model,
       effort,
       mode,
+      project,
       skipPermissions,
       parallel,
       concurrency,
@@ -159,6 +162,7 @@ export const batchAgyTool: UnifiedTool = {
             model: model as string,
             effort: effort as string | undefined,
             mode: mode as string | undefined,
+            project: project as string | undefined,
             skipPermissions: resolveHeadlessSkipPermissions(
               skipPermissions as boolean | undefined,
               mode as string | undefined,
@@ -177,6 +181,7 @@ export const batchAgyTool: UnifiedTool = {
             result.stderr.trim() ||
             result.output
           ).substring(0, 500),
+          conversationId: result.conversationId,
         };
         successCount++;
 

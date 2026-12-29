@@ -8,6 +8,10 @@ import { bgAgyTool } from "./bg-agy.tool.js";
 import { digestAgyTool } from "./digest-agy.tool.js";
 import { delegateAgyTool } from "./delegate-agy.tool.js";
 import { listSessionsTool } from "./list-sessions.tool.js";
+import { listProjectsTool } from "./list-projects.tool.js";
+import { listConversationsTool } from "./list-conversations.tool.js";
+import { createProjectTool } from "./create-project.tool.js";
+import { archiveConversationTool } from "./archive-conversation.tool.js";
 import { healthTool } from "./health.tool.js";
 import {
   pingTool,
@@ -27,6 +31,10 @@ toolRegistry.push(
   digestAgyTool,
   delegateAgyTool,
   listSessionsTool,
+  listProjectsTool,
+  listConversationsTool,
+  createProjectTool,
+  archiveConversationTool,
   healthTool,
   listModelsTool,
   pingTool,

@@ -9,6 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `list-projects` lists Antigravity projects on this machine (ID, name,
+  folders). The CLI has no `agy projects` subcommand; the tool reads
+  `~/.gemini/config/projects/`.
+- `AGY_MCP_PROJECT` and a per-call `project` argument select the Antigravity
+  project for ask, plan, review, brainstorm, digest, batch, background and
+  delegate runs. The connector resolves the ID, passes `--project`, and fails
+  when the project is missing. Resume refuses to cross into another project.
+  Unset keeps today's default-cli-project behaviour.
+- `list-conversations` lists saved Antigravity conversations, including ones
+  started outside this process or before a restart, and can filter to one
+  project. Each row has a conversation ID, title or summary, last activity
+  and running state.
+- `create-project` creates an Antigravity project with `agy --new-project`.
+  The CLI names the project after the working folder. Renaming stays an
+  interactive `/projects` action. Optional `model` selects the
+  initialization model; the init run is read-only so it cannot modify the
+  folder.
+- `plan-antigravity` and `bg-antigravity` `action=start` accept
+  `conversationId` to continue an existing conversation, with the same
+  project membership check as `ask-antigravity`.
+- Tools that start an Antigravity conversation keep their existing text
+  output and also return `conversationId` in `structuredContent`, so callers
+  can continue without guessing the ID from `list-conversations`.
+- `archive-conversation` archives or restores a conversation in connector
+  state under `~/.agy-mcp/`. `list-conversations` hides archived
+  conversations by default (`includeArchived: true` shows them) and also
+  treats Antigravity `annotations/<id>.pbtxt` `archived:true` as archived.
+  Connector-side archiving does not change Antigravity Agent View. There is
+  no supported CLI archive subcommand, and ConversationService is only
+  documented for the agent's own shell.
 - `AGY_MCP_DEFAULT_SKIP_PERMISSIONS` lets an operator change the default
   `--dangerously-skip-permissions` behaviour of `bg-antigravity`,
   `batch-antigravity` and `delegate-antigravity` (including `continue`).
@@ -21,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Project and conversation tests no longer require the `sqlite3` CLI. They
+  create fixture databases with `node:sqlite`, then python3, then sqlite3.
 - **Visible console windows on Windows** (reported in #1). Background tasks
   (`bg-antigravity`, `delegate-antigravity`) opened a new console window for
   every tool command agy ran. On Windows they now start through a small launcher

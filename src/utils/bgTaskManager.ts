@@ -28,6 +28,10 @@ import { parseConversationIdFromLog } from "./agyExecutor.js";
 import { metrics } from "./metrics.js";
 import { CLI, ERROR_MESSAGES } from "../constants.js";
 import { summarizeStreamJson, StreamSummary } from "./streamJson.js";
+import {
+  assertResumeStaysInProject,
+  resolveProjectSelection,
+} from "./agyProjectSelection.js";
 
 /**
  * Background task manager for Antigravity CLI.
@@ -78,6 +82,7 @@ export interface BgTaskMeta {
   finishedAt?: number;
   exitCode?: number | null;
   conversationId?: string;
+  project?: string;
   label?: string;
   /** "stream-json" when stdout is captured as structured events in <id>.out. */
   outputFormat?: "text" | "stream-json";
@@ -189,7 +194,12 @@ function settledState(
  */
 function reconcile(meta: BgTaskMeta): BgTaskMeta {
   if (meta.state !== "running") return meta;
-  if (isAlive(meta.pid)) return meta;
+  if (isAlive(meta.pid)) {
+    const before = meta.conversationId;
+    liftConversationId(meta);
+    if (meta.conversationId && meta.conversationId !== before) writeMeta(meta);
+    return meta;
+  }
 
   meta.state = settledState(meta, meta.exitCode);
   meta.finishedAt = meta.finishedAt ?? Date.now();
@@ -236,6 +246,14 @@ export async function startBgTask(
   ensureDir();
 
   const taskId = randomBytes(6).toString("hex");
+  const selectedProject = resolveProjectSelection(options.project);
+  if (selectedProject) {
+    await assertResumeStaysInProject({
+      projectId: selectedProject.id,
+      conversationId: options.conversationId,
+      continueLatest: options.continueLatest,
+    });
+  }
   const builder = new AgyCommandBuilder();
   // Background tasks need full autonomy: agy print mode can't answer
   // permission prompts, so default to skipping them unless the caller opts out
@@ -248,6 +266,7 @@ export async function startBgTask(
     prompt,
     {
       ...options,
+      project: selectedProject?.id,
       skipPermissions: options.readOnly ? false : finalSkipPermissions,
       logFile: agyLogPath(taskId),
       useStdinForLongPrompts: true,
@@ -327,6 +346,7 @@ export async function startBgTask(
       prompt: prompt.length > 500 ? prompt.slice(0, 500) + "…" : prompt,
       workingDir,
       model: options.model,
+      project: selectedProject?.id,
       // For diagnostics only; long values (the prompt) are cut like `prompt`
       // above instead of persisting the whole payload on disk.
       args: args.map((a) => truncateForLog(a) as string),

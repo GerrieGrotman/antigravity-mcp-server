@@ -12,7 +12,12 @@ import {
   BgTaskMeta,
 } from "../utils/bgTaskManager.js";
 import { MODELS } from "../constants.js";
-import { effortSchema, modeSchema, stopSignalSchema } from "./sharedSchemas.js";
+import {
+  effortSchema,
+  modeSchema,
+  projectSchema,
+  stopSignalSchema,
+} from "./sharedSchemas.js";
 
 const bgAgyArgsSchema = z.object({
   action: z
@@ -33,6 +38,13 @@ const bgAgyArgsSchema = z.object({
     ),
   effort: effortSchema,
   mode: modeSchema,
+  project: projectSchema,
+  conversationId: z
+    .string()
+    .optional()
+    .describe(
+      "Native Antigravity conversation ID to continue on action=start (--conversation). When a project is configured, the conversation must belong to that project.",
+    ),
   skipPermissions: z
     .boolean()
     .optional()
@@ -112,6 +124,8 @@ export const bgAgyTool: UnifiedTool = {
           model: args.model as string | undefined,
           effort: args.effort as string | undefined,
           mode: args.mode as string | undefined,
+          project: args.project as string | undefined,
+          conversationId: args.conversationId as string | undefined,
           skipPermissions: args.skipPermissions as boolean | undefined,
           sandbox: args.sandbox as boolean | undefined,
           workingDir: (args.workingDir || args.cd) as string | undefined,
@@ -126,10 +140,19 @@ export const bgAgyTool: UnifiedTool = {
         );
       }
 
+      for (let i = 0; i < 8 && !meta.conversationId; i++) {
+        await new Promise((r) => setTimeout(r, 50));
+        meta = getBgTask(meta.taskId) ?? meta;
+      }
       const m = formatMeta(meta);
       return {
-        text: `✅ Background task started\n\ntaskId: ${meta.taskId}\npid: ${meta.pid}\nworkingDir: ${meta.workingDir ?? "(default)"}\n\nPoll with:  bg-antigravity action=status taskId=${meta.taskId}\nTail logs:  bg-antigravity action=tail taskId=${meta.taskId}\nStop:       bg-antigravity action=stop taskId=${meta.taskId}`,
-        structuredContent: { task: m },
+        text: `✅ Background task started\n\ntaskId: ${meta.taskId}\npid: ${meta.pid}\nworkingDir: ${meta.workingDir ?? "(default)"}${
+          meta.conversationId ? `\nconversationId: ${meta.conversationId}` : ""
+        }\n\nPoll with:  bg-antigravity action=status taskId=${meta.taskId}\nTail logs:  bg-antigravity action=tail taskId=${meta.taskId}\nStop:       bg-antigravity action=stop taskId=${meta.taskId}`,
+        structuredContent: {
+          task: m,
+          conversationId: meta.conversationId ?? null,
+        },
       };
     }
 

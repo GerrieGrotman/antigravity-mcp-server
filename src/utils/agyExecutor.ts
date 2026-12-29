@@ -5,6 +5,11 @@ import { CLI, ERROR_MESSAGES } from "../constants.js";
 import { AgyCommandBuilder } from "./agyCommandBuilder.js";
 import { metrics } from "./metrics.js";
 import { summarizeStreamJson } from "./streamJson.js";
+import {
+  assertResumeStaysInProject,
+  projectFallbackWarning,
+  resolveProjectSelection,
+} from "./agyProjectSelection.js";
 
 export interface AgyExecutionResult {
   output: string; // stdout — main response
@@ -35,6 +40,8 @@ export interface AgyExecOptions {
   readonly mode?: string;
   /** Force Default agent mode so the run cannot write files. */
   readonly readOnly?: boolean;
+  /** Antigravity project ID or name; falls back to AGY_MCP_PROJECT. */
+  readonly project?: string;
 }
 
 const DEFAULT_TIMEOUT_MS = 600000; // 10 minutes
@@ -187,6 +194,16 @@ export async function executeAgy(
   onProgress?: (newOutput: string) => void,
 ): Promise<AgyExecutionResult> {
   metrics.incrementAgyInvocations();
+  const selectedProject = resolveProjectSelection(
+    options?.project as string | undefined,
+  );
+  if (selectedProject) {
+    await assertResumeStaysInProject({
+      projectId: selectedProject.id,
+      conversationId: options?.conversationId,
+      continueLatest: options?.continueLatest,
+    });
+  }
   const builder = new AgyCommandBuilder();
   // Foreground runs always carry a timeout: the tool schemas reject 0 and
   // negative values, and a non-positive value here falls back to the default
@@ -199,6 +216,7 @@ export async function executeAgy(
   const { args, tempFiles, workingDir, stdin, logFile, streamJsonOutput } =
     await builder.build(prompt, {
       ...options,
+      project: selectedProject?.id,
       timeoutMs,
       concisePrompt: Boolean(options?.concise),
       useStdinForLongPrompts: options?.useStdinForLongPrompts !== false,
@@ -248,6 +266,11 @@ export async function executeAgy(
         );
       }
       stdout = r.response ?? summary.lastText;
+    }
+
+    const projectWarning = projectFallbackWarning(result.stderr);
+    if (projectWarning) {
+      throw new Error(projectWarning);
     }
 
     if (!result.ok) {

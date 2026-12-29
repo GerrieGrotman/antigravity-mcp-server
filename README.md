@@ -56,6 +56,10 @@ claude mcp add antigravity -- npx -y @trishchuk/antigravity-mcp-server
 | `bg-antigravity`                     | Detached background tasks: start / status / tail / stop / remove / list. State persists in `~/.agy-mcp/bg/` across server restarts.                                                   |
 | `delegate-antigravity`               | Long multi-step tasks: runs detached in its own git worktree, on the Orchestrator model by default; live `status`, follow-up `continue` turns, `result` with the agent report + diff. |
 | `list-sessions`                      | List / delete / clear conversation sessions.                                                                                                                                          |
+| `list-projects`                      | List Antigravity projects on this machine (ID, name, folders).                                                                                                                        |
+| `list-conversations`                 | List saved Antigravity conversations (ID, title, last activity, running state), optionally filtered to one project.                                                                   |
+| `create-project`                     | Create an Antigravity project with `agy --new-project` for the working folder.                                                                                                        |
+| `archive-conversation`               | Archive or restore a conversation in this connector. Does not change Antigravity Agent View.                                                                                          |
 | `list-models`                        | Available models (`agy models`) grouped by family, with the `effort` levels each accepts and what it is for.                                                                          |
 | `health`                             | Diagnose CLI installation, authentication, models, and session state.                                                                                                                 |
 | `ping`, `Help`, `version`, `metrics` | Utilities.                                                                                                                                                                            |
@@ -100,6 +104,32 @@ Omit `model` and the server passes no `--model` flag, so the CLI's own default a
 - Captures `--output-format stream-json`: `action: "status"` shows steps, tool calls, the last command and the latest text; `action: "continue"` with a `message` sends a follow-up turn into the same conversation and worktree; `action: "result"` returns the agent's final report, outcome (`finished_reason`), token usage and the diff against the base commit (`cleanup: true` removes the worktree and branch).
 - Per-turn timeout defaults to 2 hours (`timeout: 0` = none). `stop` signals the whole process group (`signal`: `SIGTERM` by default, `SIGKILL` for a run that ignores it).
 
+## Projects
+
+Antigravity groups conversations into projects. Without `--project`, the CLI uses `default-cli-project`. There is no `agy projects` subcommand; `/projects` is interactive and is rejected in print mode.
+
+`list-projects` reads the project files the CLI stores under `~/.gemini/config/projects/` and returns each project's ID, name and folders.
+
+To pin every conversation to one project, set `AGY_MCP_PROJECT` to a project ID or name in the MCP server environment, or pass `project` on a tool call. Per-call `project` overrides the environment. The connector resolves the value to a project ID, passes `agy --project <id>`, and fails if the project does not exist. An unknown `--project` does **not** fail inside agy 1.6.5: the CLI prints `warning: project "<value>" not found` and continues in `default-cli-project`, so the connector validates first.
+
+When a project is configured, resuming a conversation checks `conversation_summaries.db` and refuses to continue a conversation that belongs to another project. `continueLatest` is rejected in that mode because `--continue` follows the workspace, not the configured project.
+
+`list-conversations` returns saved conversations with enough information to resume one (`conversationId`, title or summary, last activity, running state). It uses `agy conversations list --limit 0` and joins project membership from `~/.gemini/antigravity-cli/conversation_summaries.db`. Print-mode conversations are included. Pass `project` or set `AGY_MCP_PROJECT` to list only that project. Archived conversations are hidden unless `includeArchived: true`. `list-sessions` remains the in-memory connector session table and is still lost on restart.
+
+## Archiving conversations
+
+Antigravity CLI 1.6 can archive and restore conversations in Agent View (`F3`, or search `s:archived`). `agy conversations` only lists, deletes (`clean`) and compacts. There is no CLI subcommand to archive.
+
+The built-in conversations skill documents `ConversationService.UpdateConversation` with `annotations.archived`. That HTTP API needs `ANTIGRAVITY_LS_ADDRESS` and `ANTIGRAVITY_CSRF_TOKEN`, which Antigravity only gives to shell commands the agent itself runs. This connector does not scrape those tokens from processes or logs, and it does not write `~/.gemini/antigravity-cli/annotations/<id>.pbtxt` by hand.
+
+`archive-conversation` therefore keeps connector-side archive state under `~/.agy-mcp/archived-conversations.json`. `list-conversations` also treats a conversation as archived when Antigravity's annotation file contains `archived:true`. Connector-side archiving does **not** change Antigravity Agent View, `/resume`, or the desktop app. Restore in Agent View when the conversation was archived there. Do not use `agy conversations clean` as a substitute for archive: that deletes the transcript.
+
+`--project` does not change the process working directory. Delegate still creates its git worktree under `~/.agy-mcp/delegations/` and runs agy there; `--project` only selects the Antigravity project for that conversation.
+
+Unset `AGY_MCP_PROJECT` and an omitted `project` argument keep today's behaviour: no `--project` flag.
+
+`create-project` runs `agy --new-project -p "..." --output-format json` in the chosen working folder. On CLI 1.6.5 that creates a project named after the folder and attaches the folder as a resource. Pass optional `model` to choose the initialization model; omit it to use the CLI default. The initialization run uses the same read-only `--settings` overlay as plan/review, so it cannot modify the folder. The connector does not write project files itself. To rename a project or attach extra folders, use interactive `/projects` in `agy`.
+
 ## Sessions and conversation resume
 
 `ask-antigravity` supports multi-turn conversations:
@@ -120,13 +150,16 @@ Omit `model` and the server passes no `--model` flag, so the CLI's own default a
 
 How it works: in text output `agy` doesn't print its conversation ID to stdout, so the server passes `--log-file` to a temp file and parses the ID from it (`Created conversation <uuid>` / `conversationID="<uuid>"`). The next call with the same `sessionId` resumes via `agy --conversation <uuid>`.
 
-You can also pass a native `conversationId` directly, or `continueLatest: true` for `agy --continue`.
+Tools that start a conversation keep their existing text answer and also return `conversationId` in `structuredContent` (`ask-antigravity`, `plan-antigravity`, `review-changes`, `brainstorm`, `digest-antigravity`, `batch-antigravity`, `bg-antigravity`, `delegate-antigravity`, `create-project`). Pass that ID back as `conversationId` to continue the same conversation.
+
+You can also pass a native `conversationId` directly, or `continueLatest: true` for `agy --continue`. `plan-antigravity` and `bg-antigravity` `action=start` also accept `conversationId` to continue an existing conversation. When a project is configured, that ID must belong to the project.
 
 Session storage is in-memory (lost on server restart). Configure with:
 
 - `AGY_SESSION_TTL_MS` — session TTL (default 24h)
 - `AGY_MAX_SESSIONS` — max stored sessions (default 50)
 - `AGY_MCP_CWD` — default working directory for `agy` runs. Resolution order: `workingDir` → `AGY_MCP_CWD` → the project root of an `@path` in your prompt (`ask`, `digest`, `delegate`) → the server's launch directory
+- `AGY_MCP_PROJECT` — default Antigravity project ID or name for every tool that starts a conversation. Unset keeps the CLI default (`default-cli-project`). A missing project is an error.
 - `AGY_MCP_DEFAULT_SKIP_PERMISSIONS` — default `--dangerously-skip-permissions` for `bg-antigravity`, `batch-antigravity` and `delegate-antigravity` (`true`/`false`). Unset keeps the historical default: skip unless the caller passed `skipPermissions` or an explicit `mode`. `false` stops those runs from skipping permission checks unless the caller passes `skipPermissions: true`.
 - `AGY_MCP_ALLOW_SKIP_PERMISSIONS` — set to `false` to forbid `--dangerously-skip-permissions` entirely, including an explicit `skipPermissions: true` on ask, batch, background and delegate. Unset or `true` leaves caller overrides allowed.
 

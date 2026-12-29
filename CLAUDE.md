@@ -38,7 +38,7 @@ Release: bump `version` in `package.json` **and** both `version` fields in `serv
 - `stream-json` stdout and stderr must go to separate files — don't merge them.
 - Flags not yet wired into tools: `--json-schema`, `--input-format`, `--agent`, `--project` / `--new-project`, `--remote-agent`, `--remote-control`, `--disable-slash-commands`. Subcommands: `acp` (ACP server), `agents`, `mcp`, `plugin`, `remote-control`, `changelog`, `update`, `install`, `conversations`.
 - Config lives under `~/.gemini/antigravity-cli/`; `"model"` there is the CLI's own default, used whenever a tool omits `--model`.
-- Projects: `--project <id or name>` opens a session in an existing project; `--new-project` creates one. Without either, conversations go to `default-cli-project`. There is no `agy projects` subcommand; definitions live in `~/.gemini/config/projects/<id>.json`. `list-projects` reads those files.
+- Projects: `--project <id or name>` opens a session in an existing project; `--new-project` creates one. Without either, conversations go to `default-cli-project`. An unknown `--project` only warns and continues in `default-cli-project` (exit 0), so the connector validates first and passes the resolved ID (`AGY_MCP_PROJECT` / per-call `project`). There is no `agy projects` subcommand; definitions live in `~/.gemini/config/projects/<id>.json`. `list-projects` reads those files. Conversation `project_id` is in `~/.gemini/antigravity-cli/conversation_summaries.db`; print-mode rows have `non_top_level=1`.
 
 ## Conventions
 

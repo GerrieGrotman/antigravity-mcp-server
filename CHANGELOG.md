@@ -12,6 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `list-projects` lists Antigravity projects on this machine (ID, name,
   folders). The CLI has no `agy projects` subcommand; the tool reads
   `~/.gemini/config/projects/`.
+- `AGY_MCP_PROJECT` and a per-call `project` argument select the Antigravity
+  project for ask, plan, review, brainstorm, digest, batch, background and
+  delegate runs. The connector resolves the ID, passes `--project`, and fails
+  when the project is missing. Resume refuses to cross into another project.
+  Unset keeps today's default-cli-project behaviour.
+
+### Fixed
+
+- Project selection tests no longer require the `sqlite3` CLI. They create
+  fixture databases with `node:sqlite`, then python3, then sqlite3.
 
 ## [0.3.0] - 2026-11-14
 

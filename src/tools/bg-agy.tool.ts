@@ -12,7 +12,12 @@ import {
   BgTaskMeta,
 } from "../utils/bgTaskManager.js";
 import { MODELS } from "../constants.js";
-import { effortSchema, modeSchema, stopSignalSchema } from "./sharedSchemas.js";
+import {
+  effortSchema,
+  modeSchema,
+  projectSchema,
+  stopSignalSchema,
+} from "./sharedSchemas.js";
 
 const bgAgyArgsSchema = z.object({
   action: z
@@ -33,6 +38,7 @@ const bgAgyArgsSchema = z.object({
     ),
   effort: effortSchema,
   mode: modeSchema,
+  project: projectSchema,
   skipPermissions: z
     .boolean()
     .optional()
@@ -112,6 +118,7 @@ export const bgAgyTool: UnifiedTool = {
           model: args.model as string | undefined,
           effort: args.effort as string | undefined,
           mode: args.mode as string | undefined,
+          project: args.project as string | undefined,
           skipPermissions: args.skipPermissions as boolean | undefined,
           sandbox: args.sandbox as boolean | undefined,
           workingDir: (args.workingDir || args.cd) as string | undefined,

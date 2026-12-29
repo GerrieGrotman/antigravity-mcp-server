@@ -16,7 +16,7 @@ import {
   withSessionLock,
 } from "../utils/sessionStorage.js";
 import { resolveWorkingDirectory } from "../utils/workingDirResolver.js";
-import { effortSchema, modeSchema } from "./sharedSchemas.js";
+import { effortSchema, modeSchema, projectSchema } from "./sharedSchemas.js";
 
 const askAgyArgsSchema = z.object({
   prompt: z
@@ -35,6 +35,7 @@ const askAgyArgsSchema = z.object({
     ),
   effort: effortSchema,
   mode: modeSchema,
+  project: projectSchema,
   skipPermissions: z
     .boolean()
     .optional()
@@ -118,6 +119,7 @@ export const askAgyTool: UnifiedTool = {
       model,
       effort,
       mode,
+      project,
       skipPermissions,
       sandbox,
       cd,
@@ -171,6 +173,7 @@ export const askAgyTool: UnifiedTool = {
             model: model as string,
             effort: effort as string | undefined,
             mode: mode as string | undefined,
+            project: project as string | undefined,
             skipPermissions: Boolean(skipPermissions),
             sandbox: Boolean(sandbox),
             cd: cd as string,

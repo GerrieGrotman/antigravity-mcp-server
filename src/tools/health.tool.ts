@@ -187,6 +187,7 @@ function formatReport(h: HealthStatus, verbose: boolean): string {
   if (verbose) {
     out += `\n### Environment\n`;
     out += `- AGY_MCP_CWD: ${process.env.AGY_MCP_CWD || "(unset)"}\n`;
+    out += `- AGY_MCP_PROJECT: ${process.env.AGY_MCP_PROJECT || "(unset)"}\n`;
     out += `- AGY_SESSION_TTL_MS: ${process.env.AGY_SESSION_TTL_MS || "(default 24h)"}\n`;
     out += `- AGY_MAX_SESSIONS: ${process.env.AGY_MAX_SESSIONS || "(default 50)"}\n`;
   }

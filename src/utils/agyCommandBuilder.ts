@@ -45,6 +45,8 @@ export interface AgyCommandBuilderOptions {
   readonly conversationId?: string;
   /** --continue — resume the most recent conversation. */
   readonly continueLatest?: boolean;
+  /** Resolved Antigravity project ID for `--project`. */
+  readonly project?: string;
   /** Print-mode timeout in milliseconds (converted to a Go duration for --print-timeout). */
   readonly timeoutMs?: number;
   /**
@@ -120,6 +122,9 @@ export class AgyCommandBuilder {
     }
     if (options?.effort) {
       this.args.push(CLI.FLAGS.EFFORT, options.effort);
+    }
+    if (options?.project) {
+      this.args.push(CLI.FLAGS.PROJECT, options.project);
     }
 
     // 2. Agent mode, approvals & isolation.

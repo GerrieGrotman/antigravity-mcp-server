@@ -24,7 +24,7 @@ import { formatAgyResponseForMCP } from "../utils/outputParser.js";
 import { createAgyError, formatErrorForUser } from "../utils/errorTypes.js";
 import { resolveWorkingDirectory } from "../utils/workingDirResolver.js";
 import { Logger } from "../utils/logger.js";
-import { effortSchema } from "./sharedSchemas.js";
+import { effortSchema, projectSchema } from "./sharedSchemas.js";
 import { READ_ONLY_PROMPT_NOTE } from "../constants.js";
 
 const digestArgsSchema = z.object({
@@ -83,6 +83,7 @@ const digestArgsSchema = z.object({
     ),
   model: z.string().optional(),
   effort: effortSchema,
+  project: projectSchema,
   timeout: z
     .number()
     .int()
@@ -463,6 +464,7 @@ export const digestAgyTool: UnifiedTool = {
         {
           model: args.model as string | undefined,
           effort: args.effort as string | undefined,
+          project: args.project as string | undefined,
           workingDir,
           timeout: args.timeout as number | undefined,
           // The payload is untrusted file content: never let it drive edits.

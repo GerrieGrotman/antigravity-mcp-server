@@ -19,6 +19,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   including an explicit `skipPermissions: true`. The option is off unless
   set, so existing callers keep working.
 
+### Fixed
+
+- **Visible console windows on Windows** (reported in #1). Background tasks
+  (`bg-antigravity`, `delegate-antigravity`) opened a new console window for
+  every tool command agy ran. On Windows they now start through a small launcher
+  (`dist/utils/bgLauncher.js`): the launcher is detached, so the task still
+  survives an MCP server restart, and it runs agy with `windowsHide`, so agy's
+  tool commands share one hidden console. Foreground runs also pass
+  `windowsHide`. `stop` on Windows ends the whole process tree (`taskkill /T`)
+  instead of agy alone. Other platforms are unchanged.
+
 ## [0.3.0] - 2026-11-14
 
 Support for Antigravity CLI **v1.5.9**.

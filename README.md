@@ -56,6 +56,7 @@ claude mcp add antigravity -- npx -y @trishchuk/antigravity-mcp-server
 | `bg-antigravity`                     | Detached background tasks: start / status / tail / stop / remove / list. State persists in `~/.agy-mcp/bg/` across server restarts.                                                   |
 | `delegate-antigravity`               | Long multi-step tasks: runs detached in its own git worktree, on the Orchestrator model by default; live `status`, follow-up `continue` turns, `result` with the agent report + diff. |
 | `list-sessions`                      | List / delete / clear conversation sessions.                                                                                                                                          |
+| `list-projects`                      | List Antigravity projects on this machine (ID, name, folders).                                                                                                                        |
 | `list-models`                        | Available models (`agy models`) grouped by family, with the `effort` levels each accepts and what it is for.                                                                          |
 | `health`                             | Diagnose CLI installation, authentication, models, and session state.                                                                                                                 |
 | `ping`, `Help`, `version`, `metrics` | Utilities.                                                                                                                                                                            |
@@ -97,6 +98,14 @@ Omit `model` and the server passes no `--model` flag, so the CLI's own default a
 - Without `model`, picks the **Orchestrator** (Carbon if your plan has it, else Argon); otherwise falls back to `Gemini 4 Hydrogen (High)`.
 - Captures `--output-format stream-json`: `action: "status"` shows steps, tool calls, the last command and the latest text; `action: "continue"` with a `message` sends a follow-up turn into the same conversation and worktree; `action: "result"` returns the agent's final report, outcome (`finished_reason`), token usage and the diff against the base commit (`cleanup: true` removes the worktree and branch).
 - Per-turn timeout defaults to 2 hours (`timeout: 0` = none). `stop` signals the whole process group (`signal`: `SIGTERM` by default, `SIGKILL` for a run that ignores it).
+
+## Projects
+
+Antigravity groups conversations into projects. Without `--project`, the CLI uses `default-cli-project`. There is no `agy projects` subcommand; `/projects` is interactive and is rejected in print mode.
+
+`list-projects` reads the project files the CLI stores under `~/.gemini/config/projects/` and returns each project's ID, name and folders. Use those IDs with later project-selection settings.
+
+Create a project with `agy --new-project` from the folder that should belong to it (the CLI names the project after that folder), or interactively with `/projects` in `agy` if you need a custom name or extra folders.
 
 ## Sessions and conversation resume
 

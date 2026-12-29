@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `list-projects` lists Antigravity projects on this machine (ID, name,
+  folders). The CLI has no `agy projects` subcommand; the tool reads
+  `~/.gemini/config/projects/`.
 - `AGY_MCP_DEFAULT_SKIP_PERMISSIONS` lets an operator change the default
   `--dangerously-skip-permissions` behaviour of `bg-antigravity`,
   `batch-antigravity` and `delegate-antigravity` (including `continue`).

@@ -36,8 +36,9 @@ Release: bump `version` in `package.json` **and** both `version` fields in `serv
 - Output: `--output-format json` → one object (`conversation_id`, `status`, `response`, `usage`, `error`, `finished_reason`); `stream-json` → `init` (has `conversation_id` immediately), `step_update` events (tool calls, `text_delta`), final `result`. Parsed by `src/utils/streamJson.ts`; used by `delegate-antigravity` background turns (stdout → `<id>.out`).
 - Text-output runs still recover the conversation ID from the CLI log (`--log-file`): `Created conversation <uuid>` (new), `conversationID="<uuid>"` / `Print mode: conversation=<uuid>` (resumed). Resume no longer replays the previous answer.
 - `stream-json` stdout and stderr must go to separate files — don't merge them.
-- Flags not yet wired into tools: `--json-schema`, `--input-format`, `--agent`, `--project` / `--new-project`, `--remote-agent`, `--remote-control`, `--disable-slash-commands`. Subcommands: `acp` (ACP server), `agents`, `mcp`, `plugin`, `remote-control`, `changelog`, `update`, `install`.
+- Flags not yet wired into tools: `--json-schema`, `--input-format`, `--agent`, `--project` / `--new-project`, `--remote-agent`, `--remote-control`, `--disable-slash-commands`. Subcommands: `acp` (ACP server), `agents`, `mcp`, `plugin`, `remote-control`, `changelog`, `update`, `install`, `conversations`.
 - Config lives under `~/.gemini/antigravity-cli/`; `"model"` there is the CLI's own default, used whenever a tool omits `--model`.
+- Projects: `--project <id or name>` opens a session in an existing project; `--new-project` creates one. Without either, conversations go to `default-cli-project`. There is no `agy projects` subcommand; definitions live in `~/.gemini/config/projects/<id>.json`. `list-projects` reads those files.
 
 ## Conventions
 

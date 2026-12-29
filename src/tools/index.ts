@@ -10,6 +10,7 @@ import { delegateAgyTool } from "./delegate-agy.tool.js";
 import { listSessionsTool } from "./list-sessions.tool.js";
 import { listProjectsTool } from "./list-projects.tool.js";
 import { listConversationsTool } from "./list-conversations.tool.js";
+import { createProjectTool } from "./create-project.tool.js";
 import { healthTool } from "./health.tool.js";
 import {
   pingTool,
@@ -31,6 +32,7 @@ toolRegistry.push(
   listSessionsTool,
   listProjectsTool,
   listConversationsTool,
+  createProjectTool,
   healthTool,
   listModelsTool,
   pingTool,

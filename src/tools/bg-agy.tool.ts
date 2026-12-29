@@ -39,6 +39,12 @@ const bgAgyArgsSchema = z.object({
   effort: effortSchema,
   mode: modeSchema,
   project: projectSchema,
+  conversationId: z
+    .string()
+    .optional()
+    .describe(
+      "Native Antigravity conversation ID to continue on action=start (--conversation). When a project is configured, the conversation must belong to that project.",
+    ),
   skipPermissions: z
     .boolean()
     .optional()
@@ -119,6 +125,7 @@ export const bgAgyTool: UnifiedTool = {
           effort: args.effort as string | undefined,
           mode: args.mode as string | undefined,
           project: args.project as string | undefined,
+          conversationId: args.conversationId as string | undefined,
           skipPermissions: args.skipPermissions as boolean | undefined,
           sandbox: args.sandbox as boolean | undefined,
           workingDir: (args.workingDir || args.cd) as string | undefined,

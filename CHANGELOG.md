@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   interactive `/projects` action. Optional `model` selects the
   initialization model; the init run is read-only so it cannot modify the
   folder.
+- `plan-antigravity` and `bg-antigravity` `action=start` accept
+  `conversationId` to continue an existing conversation, with the same
+  project membership check as `ask-antigravity`.
 - Tools that start an Antigravity conversation keep their existing text
   output and also return `conversationId` in `structuredContent`, so callers
   can continue without guessing the ID from `list-conversations`.

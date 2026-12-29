@@ -150,7 +150,7 @@ How it works: in text output `agy` doesn't print its conversation ID to stdout, 
 
 Tools that start a conversation keep their existing text answer and also return `conversationId` in `structuredContent` (`ask-antigravity`, `plan-antigravity`, `review-changes`, `brainstorm`, `digest-antigravity`, `batch-antigravity`, `bg-antigravity`, `delegate-antigravity`, `create-project`). Pass that ID back as `conversationId` to continue the same conversation.
 
-You can also pass a native `conversationId` directly, or `continueLatest: true` for `agy --continue`.
+You can also pass a native `conversationId` directly, or `continueLatest: true` for `agy --continue`. `plan-antigravity` and `bg-antigravity` `action=start` also accept `conversationId` to continue an existing conversation. When a project is configured, that ID must belong to the project.
 
 Session storage is in-memory (lost on server restart). Configure with:
 

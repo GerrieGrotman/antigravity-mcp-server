@@ -17,11 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   delegate runs. The connector resolves the ID, passes `--project`, and fails
   when the project is missing. Resume refuses to cross into another project.
   Unset keeps today's default-cli-project behaviour.
+- `list-conversations` lists saved Antigravity conversations, including ones
+  started outside this process or before a restart, and can filter to one
+  project. Each row has a conversation ID, title or summary, last activity
+  and running state.
 
 ### Fixed
 
-- Project selection tests no longer require the `sqlite3` CLI. They create
-  fixture databases with `node:sqlite`, then python3, then sqlite3.
+- Project and conversation tests no longer require the `sqlite3` CLI. They
+  create fixture databases with `node:sqlite`, then python3, then sqlite3.
 
 ## [0.3.0] - 2026-11-14
 

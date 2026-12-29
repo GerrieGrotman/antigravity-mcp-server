@@ -192,7 +192,12 @@ function settledState(
  */
 function reconcile(meta: BgTaskMeta): BgTaskMeta {
   if (meta.state !== "running") return meta;
-  if (isAlive(meta.pid)) return meta;
+  if (isAlive(meta.pid)) {
+    const before = meta.conversationId;
+    liftConversationId(meta);
+    if (meta.conversationId && meta.conversationId !== before) writeMeta(meta);
+    return meta;
+  }
 
   meta.state = settledState(meta, meta.exitCode);
   meta.finishedAt = meta.finishedAt ?? Date.now();

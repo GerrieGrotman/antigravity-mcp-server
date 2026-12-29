@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { UnifiedTool, toolError } from "./registry.js";
+import { withConversationId } from "./conversationResult.js";
 import { executeAgy } from "../utils/agyExecutor.js";
 import {
   formatAgyResponseForMCP,
@@ -205,11 +206,13 @@ export const askAgyTool: UnifiedTool = {
           });
         }
 
-        return formatAgyResponseForMCP(
+        const text = formatAgyResponseForMCP(
           outputText,
           result.stderr,
           (responseMode as ResponseMode) || "clean",
         );
+        if (dryRun) return text;
+        return withConversationId(text, result.conversationId);
       } catch (error) {
         const agyErr = createAgyError(
           error instanceof Error ? error : String(error),

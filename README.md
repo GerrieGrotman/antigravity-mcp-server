@@ -148,6 +148,8 @@ Unset `AGY_MCP_PROJECT` and an omitted `project` argument keep today's behaviour
 
 How it works: in text output `agy` doesn't print its conversation ID to stdout, so the server passes `--log-file` to a temp file and parses the ID from it (`Created conversation <uuid>` / `conversationID="<uuid>"`). The next call with the same `sessionId` resumes via `agy --conversation <uuid>`.
 
+Tools that start a conversation keep their existing text answer and also return `conversationId` in `structuredContent` (`ask-antigravity`, `plan-antigravity`, `review-changes`, `brainstorm`, `digest-antigravity`, `batch-antigravity`, `bg-antigravity`, `delegate-antigravity`, `create-project`). Pass that ID back as `conversationId` to continue the same conversation.
+
 You can also pass a native `conversationId` directly, or `continueLatest: true` for `agy --continue`.
 
 Session storage is in-memory (lost on server restart). Configure with:

@@ -523,6 +523,10 @@ async function executeUnlocked(
           structuredOutput: true,
           label: `delegate:${branchName}`,
         });
+        for (let i = 0; i < 8 && !meta.conversationId; i++) {
+          await new Promise((r) => setTimeout(r, 50));
+          meta = getBgTask(meta.taskId) ?? meta;
+        }
       } catch (err) {
         // Don't leave an orphaned worktree + branch behind.
         await runGit(actualRoot, [
@@ -566,6 +570,7 @@ async function executeUnlocked(
           baseBranch,
           baseSha,
           pid: meta.pid,
+          conversationId: meta.conversationId ?? null,
         },
       };
     }

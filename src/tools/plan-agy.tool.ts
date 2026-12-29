@@ -157,24 +157,46 @@ export const planAgyTool: UnifiedTool = {
           // Usually a denied permission: agy explains it on stderr (exit 0).
           return {
             text: emptyResponseNote(result.stderr),
-            structuredContent: { plan: null, raw: "" },
+            structuredContent: {
+              plan: null,
+              raw: "",
+              conversationId: result.conversationId ?? null,
+            },
           };
         }
         const parsed = tryExtractJson(text);
         if (parsed && typeof parsed === "object") {
           return {
             text: text,
-            structuredContent: { plan: parsed as Record<string, unknown> },
+            structuredContent: {
+              plan: parsed as Record<string, unknown>,
+              conversationId: result.conversationId ?? null,
+            },
           };
         }
         // Fallback: return raw text with a warning marker
         return {
           text: `⚠️ Could not parse JSON plan — returning raw output.\n\n${text}`,
-          structuredContent: { plan: null, raw: text },
+          structuredContent: {
+            plan: null,
+            raw: text,
+            conversationId: result.conversationId ?? null,
+          },
         };
       }
 
-      return formatAgyResponseForMCP(result.output, result.stderr, "clean");
+      const markdown = formatAgyResponseForMCP(
+        result.output,
+        result.stderr,
+        "clean",
+      );
+      return {
+        text: markdown,
+        structuredContent: {
+          plan: markdown,
+          conversationId: result.conversationId ?? null,
+        },
+      };
     } catch (error) {
       const agyErr = createAgyError(
         error instanceof Error ? error : String(error),

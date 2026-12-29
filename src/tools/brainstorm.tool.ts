@@ -2,7 +2,9 @@ import { z } from "zod";
 import { UnifiedTool, toolError } from "./registry.js";
 import { agyFailureText } from "../utils/errorTypes.js";
 import { Logger } from "../utils/logger.js";
-import { executeAgyCLI } from "../utils/agyExecutor.js";
+import { executeAgy } from "../utils/agyExecutor.js";
+import { formatAgyResponseForMCP } from "../utils/outputParser.js";
+import { withConversationId } from "./conversationResult.js";
 import { MODELS } from "../constants.js";
 import { effortSchema, projectSchema } from "./sharedSchemas.js";
 import { READ_ONLY_PROMPT_NOTE } from "../constants.js";
@@ -217,7 +219,7 @@ export const brainstormTool: UnifiedTool = {
     );
 
     try {
-      return await executeAgyCLI(
+      const result = await executeAgy(
         enhancedPrompt,
         {
           model: model as string | undefined,
@@ -225,8 +227,13 @@ export const brainstormTool: UnifiedTool = {
           project: project as string | undefined,
           cd: cd as string | undefined,
           readOnly: true,
+          concise: true,
         },
         onProgress,
+      );
+      return withConversationId(
+        formatAgyResponseForMCP(result.output, result.stderr, "clean"),
+        result.conversationId,
       );
     } catch (error) {
       return toolError(agyFailureText(error, { model }));

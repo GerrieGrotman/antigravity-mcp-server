@@ -24,6 +24,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `create-project` creates an Antigravity project with `agy --new-project`.
   The CLI names the project after the working folder. Renaming stays an
   interactive `/projects` action.
+- `archive-conversation` archives or restores a conversation in connector
+  state under `~/.agy-mcp/`. `list-conversations` hides archived
+  conversations by default (`includeArchived: true` shows them) and also
+  treats Antigravity `annotations/<id>.pbtxt` `archived:true` as archived.
+  Connector-side archiving does not change Antigravity Agent View. There is
+  no supported CLI archive subcommand, and ConversationService is only
+  documented for the agent's own shell.
 - `AGY_MCP_DEFAULT_SKIP_PERMISSIONS` lets an operator change the default
   `--dangerously-skip-permissions` behaviour of `bg-antigravity`,
   `batch-antigravity` and `delegate-antigravity` (including `continue`).

@@ -7,6 +7,13 @@ const listConversationsArgsSchema = z.object({
   project: projectSchema.describe(
     "Antigravity project ID or name. Defaults to AGY_MCP_PROJECT. When set, only conversations in that project are returned.",
   ),
+  includeArchived: z
+    .boolean()
+    .optional()
+    .default(false)
+    .describe(
+      "Include archived conversations. Default false. Archived means connector-side archive or Antigravity annotations archived:true.",
+    ),
 });
 
 export const listConversationsTool: UnifiedTool = {
@@ -35,6 +42,7 @@ export const listConversationsTool: UnifiedTool = {
     try {
       const { projectId, conversations } = await listSavedConversations({
         project: args.project as string | undefined,
+        includeArchived: Boolean(args.includeArchived),
       });
       if (conversations.length === 0) {
         return {
@@ -66,6 +74,7 @@ export const listConversationsTool: UnifiedTool = {
             running: c.running,
             projectId: c.projectId,
             size: c.size,
+            archived: c.archived,
           })),
         },
       } as StructuredToolResult;

@@ -2,9 +2,9 @@ import { executeCommandDetailed } from "./commandExecutor.js";
 import { CLI } from "../constants.js";
 import {
   ConversationSummaryRow,
-  isAntigravityArchived,
   listConversationSummaries,
 } from "./agyConversationMeta.js";
+import { isConversationArchived } from "./agyArchiveStore.js";
 import { resolveProjectSelection } from "./agyProjectSelection.js";
 import { Logger } from "./logger.js";
 
@@ -93,7 +93,7 @@ function fromSummary(row: ConversationSummaryRow): ListedConversation {
     status: row.status || (row.notFullyIdle ? "running" : "idle"),
     running: runningFromSummary(row),
     projectId: row.projectId || undefined,
-    archived: isAntigravityArchived(row.conversationId),
+    archived: isConversationArchived(row.conversationId),
     source: "summaries",
   };
 }
@@ -101,6 +101,7 @@ function fromSummary(row: ConversationSummaryRow): ListedConversation {
 export async function listSavedConversations(opts: {
   project?: string;
   cwd?: string;
+  includeArchived?: boolean;
 }): Promise<{
   projectId?: string;
   conversations: ListedConversation[];
@@ -139,7 +140,7 @@ export async function listSavedConversations(opts: {
     if (!existing) {
       byId.set(row.conversationId, {
         ...row,
-        archived: isAntigravityArchived(row.conversationId),
+        archived: isConversationArchived(row.conversationId),
       });
       continue;
     }
@@ -158,6 +159,9 @@ export async function listSavedConversations(opts: {
   let conversations = Array.from(byId.values());
   if (selected) {
     conversations = conversations.filter((c) => c.projectId === selected.id);
+  }
+  if (!opts.includeArchived) {
+    conversations = conversations.filter((c) => !c.archived);
   }
   conversations.sort((a, b) =>
     String(b.lastActivity || "").localeCompare(String(a.lastActivity || "")),

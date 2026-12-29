@@ -43,7 +43,7 @@ const batchAgyArgsSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      "--dangerously-skip-permissions. Default: true (print mode can't answer prompts), false when `mode` is set. Not allowed with mode plan.",
+      "--dangerously-skip-permissions. Default: true (print mode can't answer prompts), false when `mode` is set or AGY_MCP_DEFAULT_SKIP_PERMISSIONS=false. Not allowed with mode plan. Rejected when AGY_MCP_ALLOW_SKIP_PERMISSIONS=false.",
     ),
   parallel: z
     .boolean()

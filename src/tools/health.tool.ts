@@ -189,6 +189,8 @@ function formatReport(h: HealthStatus, verbose: boolean): string {
     out += `- AGY_MCP_CWD: ${process.env.AGY_MCP_CWD || "(unset)"}\n`;
     out += `- AGY_SESSION_TTL_MS: ${process.env.AGY_SESSION_TTL_MS || "(default 24h)"}\n`;
     out += `- AGY_MAX_SESSIONS: ${process.env.AGY_MAX_SESSIONS || "(default 50)"}\n`;
+    out += `- AGY_MCP_DEFAULT_SKIP_PERMISSIONS: ${process.env.AGY_MCP_DEFAULT_SKIP_PERMISSIONS || "(unset: skip for bg/batch/delegate)"}\n`;
+    out += `- AGY_MCP_ALLOW_SKIP_PERMISSIONS: ${process.env.AGY_MCP_ALLOW_SKIP_PERMISSIONS || "(unset: caller overrides allowed)"}\n`;
   }
 
   return out;

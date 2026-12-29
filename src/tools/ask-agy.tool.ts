@@ -40,7 +40,7 @@ const askAgyArgsSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      "⚠️ --dangerously-skip-permissions: auto-approve all tool permission requests.",
+      "⚠️ --dangerously-skip-permissions: auto-approve all tool permission requests. Rejected when AGY_MCP_ALLOW_SKIP_PERMISSIONS=false.",
     ),
   sandbox: z
     .boolean()

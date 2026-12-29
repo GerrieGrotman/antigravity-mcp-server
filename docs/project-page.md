@@ -157,6 +157,8 @@ Environment:
 - `AGY_MCP_CWD` — default working directory for `agy` runs (an explicit `workingDir` wins; a `workingDir` that does not exist is an error, never a silent fallback)
 - `AGY_SESSION_TTL_MS` — session TTL (default: 24h)
 - `AGY_MAX_SESSIONS` — max sessions (default: 50)
+- `AGY_MCP_DEFAULT_SKIP_PERMISSIONS` — default skip-permissions for background, batch and delegate (`true`/`false`; unset keeps the historical skip-by-default)
+- `AGY_MCP_ALLOW_SKIP_PERMISSIONS` — set to `false` to reject every `skipPermissions: true` request
 
 ### Read-Only Tools
 
@@ -174,7 +176,7 @@ Since CLI 1.5.7, headless runs start in Auto mode where it is available, and Aut
 | `continueLatest` | Resume the most recent conversation (`--continue`) |
 | `addDirs` | Additional workspace directories |
 | `sandbox` | Run terminal commands in the OS sandbox |
-| `skipPermissions` | Auto-approve all tool calls (default for batch, background and delegate) |
+| `skipPermissions` | Auto-approve all tool calls (default for batch, background and delegate unless `AGY_MCP_DEFAULT_SKIP_PERMISSIONS=false`) |
 | `acceptanceCriteria` | Delegate: criteria the implementation must meet |
 | `autoTest` | Delegate: command the agent must loop on until it passes |
 | `baseBranch` / `branchName` | Delegate: worktree base and branch name |
@@ -203,7 +205,7 @@ Google's Gemini 4 line-up shows how it now thinks about coding agents: one big m
 
 **Protocols matter more than which tool you use.** `agy acp` serves the agent over the Agent Client Protocol to editors such as Zed and JetBrains IDEs. `agy mcp` lets it use MCP servers, and this server exposes it as MCP tools. `--remote-agent` already runs conversations on remote agents, so delegated work may soon leave the laptop.
 
-**Caveats.** The worktree isolates git state, not the filesystem. With `skipPermissions` on (the default for delegation), the agent can run any command and touch files outside the worktree. `sandbox` restricts terminal commands, but it is not full isolation. The worktree starts from the base commit, so uncommitted changes in your checkout are not part of it. Heavy modes cost more. Orchestrator (Carbon) is Ultra-only, and Google warns that parallel multi-agent runs use quota much faster than a normal chat. Google does say Orchestrator uses fewer tokens than running the planner alone.
+**Caveats.** The worktree isolates git state, not the filesystem. With `skipPermissions` on (the default for delegation unless `AGY_MCP_DEFAULT_SKIP_PERMISSIONS=false`), the agent can run any command and touch files outside the worktree. `sandbox` restricts terminal commands, but it is not full isolation. The worktree starts from the base commit, so uncommitted changes in your checkout are not part of it. Heavy modes cost more. Orchestrator (Carbon) is Ultra-only, and Google warns that parallel multi-agent runs use quota much faster than a normal chat. Google does say Orchestrator uses fewer tokens than running the planner alone.
 
 ## Troubleshooting
 

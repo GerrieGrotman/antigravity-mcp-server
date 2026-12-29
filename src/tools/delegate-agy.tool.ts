@@ -103,7 +103,7 @@ const delegateArgsSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      "--dangerously-skip-permissions (default true: a headless run cannot answer permission prompts; false when `mode` is set; not allowed with mode plan). The worktree isolates git state, NOT the filesystem — the agent can still read/write outside it and run any command.",
+      "--dangerously-skip-permissions (default true: a headless run cannot answer permission prompts; false when `mode` is set or AGY_MCP_DEFAULT_SKIP_PERMISSIONS=false; not allowed with mode plan; rejected when AGY_MCP_ALLOW_SKIP_PERMISSIONS=false). The worktree isolates git state, NOT the filesystem — the agent can still read/write outside it and run any command.",
     ),
   sandbox: z
     .boolean()
